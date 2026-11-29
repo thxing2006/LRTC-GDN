@@ -34,6 +34,7 @@ from pathlib import Path
 def build_command(args, seed):
     cmd = [
         args.python, 'main.py',
+        '-dataset', args.dataset,
         '-data_path', str(Path(args.data_root) / f'HR{args.train_hr}'),
         '-save_path_pattern', args.save_path_pattern,
         '-save_model_name', f'best_seed{seed}.pt',
@@ -64,11 +65,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', type=str, default=str(Path(__file__).resolve().parents[1]))
     ap.add_argument('--data-root', type=str,
-                    default='data/load_redistribution/HR')
+                    default='data/ieee118/hr')
+    ap.add_argument('--dataset', type=str, default='ieee118',
+                    help='Feature-map identifier under data/: ieee118 or ieee57.')
     ap.add_argument('--train-hr', type=int, default=50,
                     help='用哪个 HR 的 train.csv 训练（train.csv 各 HR 完全相同，随便选一个）')
     ap.add_argument('--python', type=str, default=sys.executable)
-    ap.add_argument('--save-path-pattern', type=str, default='ele')
+    ap.add_argument('--save-path-pattern', type=str, default='ieee118')
     ap.add_argument('--slide-win', type=int, default=5)
     ap.add_argument('--batch', type=int, default=256,
                     help='batch size for both training and evaluation inside '
@@ -100,7 +103,7 @@ def main():
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
 
-    if args.save_path_pattern == 'ele' and (args.graph_mode != 'none' or args.no_embedding):
+    if args.save_path_pattern == 'ieee118' and (args.graph_mode != 'none' or args.no_embedding):
         if args.graph_mode == 'physical':
             # The two physical rows are different edge sets, so they must not
             # share a checkpoint directory.
@@ -111,7 +114,7 @@ def main():
             suffix = 'noemb'
         if args.no_embedding and args.graph_mode != 'none':
             suffix = f'{suffix}_noemb'
-        args.save_path_pattern = f'ele_{suffix}'
+        args.save_path_pattern = f'ieee118_{suffix}'
         print(f'[guard] non-none graph mode: save_path_pattern -> {args.save_path_pattern}')
 
     print(f'Training GDN-T (graph_mode={args.graph_mode}, '

@@ -1,0 +1,7 @@
+* text=auto
+
+# Preserve released measurement and model files byte-for-byte.
+data/**/*.csv -text
+data/**/*.npy -text
+data/**/*.pkl -text
+pretrained/**/*.pt -text

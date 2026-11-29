@@ -50,6 +50,7 @@ def build_command(args, seed, hr):
     data_path = str(Path(args.data_root) / f'HR{hr}')
     cmd = [
         args.python, 'main.py',
+        '-dataset', args.dataset,
         '-data_path', data_path,
         '-save_path_pattern', args.save_path_pattern,
         '-slide_stride', '1',
@@ -219,13 +220,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', type=str, default=str(Path(__file__).resolve().parents[1]))
     ap.add_argument('--data-root', type=str,
-                    default='data/load_redistribution/HR')
+                    default='data/ieee118/hr')
+    ap.add_argument('--dataset', type=str, default='ieee118',
+                    help='Feature-map identifier under data/: ieee118 or ieee57.')
     ap.add_argument('--python', type=str, default=sys.executable)
-    ap.add_argument('--save-path-pattern', type=str, default='ele')
+    ap.add_argument('--save-path-pattern', type=str, default='ieee118')
     ap.add_argument('--graph-mode', type=str, default='none',
                     choices=['none', 'learned', 'physical'],
                     help='图结构消融：none=仅自环（主线），learned/physical 需配 '
-                         '--save-path-pattern ele_learned / ele_fc / ele_topology')
+                         '--save-path-pattern ieee118_learned / ieee118_fc / '
+                         'ieee118_topology')
     ap.add_argument('--residual-source', type=str, default='gdn',
                     choices=['gdn', 'persistence', 'ar_ridge', 'pca', 'lstm'],
                     help='残差来源消融：gdn=主线 GDN-T，其余为替代预测器')

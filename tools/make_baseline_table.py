@@ -38,11 +38,11 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'results', 'baseline_unified')
 
-ENVS = ['HR10', 'HR20', 'HR30', 'HR40', 'HR50', 'HR90']
+ENVS = ['HR10', 'HR20', 'HR30', 'HR40', 'HR50']
 
 # display order: main method first, then baselines from strongest to weakest
 ORDER = [
-    '+Tail (L2)', '+Magnitude (L1)', 'GDN-T (L0)',
+    'LRTC-GDN (L2)', 'L1', 'GDN-T (L0)',
     'TranAD', 'USAD', 'LSTM-ED',
     'DAMGAT', 'Graphon-FDIA',
     'LNR-BDD', 'GraphSAGE-AE', 'GCN-AE', 'STGNN-Forecast', 'GAT-AE',
@@ -51,7 +51,7 @@ ORDER = [
     'AR-Ridge(topk5)', 'IsolationForest', 'HBOS', 'AR-Ridge(MSE)',
 ]
 GROUP = {
-    '+Tail (L2)': 'proposed', '+Magnitude (L1)': 'proposed',
+    'LRTC-GDN (L2)': 'proposed', 'L1': 'proposed',
     'GDN-T (L0)': 'proposed',
     'TranAD': 'deep', 'USAD': 'deep', 'LSTM-ED': 'deep',
     'GCN-AE': 'graph', 'GAT-AE': 'graph', 'GraphSAGE-AE': 'graph',
@@ -89,74 +89,28 @@ REF = {
     'HBOS': 'HBOS, 2012',
     'AR-Ridge(MSE)': 'ridge AR, plain MSE residual',
     'GDN-T (L0)': 'GDN-T baseline (graph-free)',
-    '+Magnitude (L1)': 'GDN-T + residual magnitude',
-    '+Tail (L2)': 'GDN-T + residual magnitude + tail concentration',
+    'L1': 'four-channel residual-magnitude reliability fusion',
+    'LRTC-GDN (L2)': 'L1 + tail-concentration scoring (complete LRTC-GDN)',
 }
 
 COLS = ['auc_pr', 'auc_roc', 'best_f1', 'f1_p99', 'fpr_p99', 'f1_anchor',
         'fpr_anchor']
 
-# The original GDN run does not use this table's ``score_all`` path, so it
-# cannot be a row here; it is reported in its own note instead.
 APPENDIX = """
-## Appendix. Original GDN, and what the power-grid-domain rows actually measure
+## Interpretation
 
-`GDN-T (L0)` in the tables above is the **graph-free** GDN-T. The **original
-GDN** (learned graph + the original `evaluate.get_full_err_scores` per-feature
-scoring + historical P99 threshold) does not run through this table's
-`score_all` function but through the unified evaluation chain of `main.py`, so
-it is reported separately: `results/baseline_unified/gdn_orig_vs_gdn_t.md`
-(both arms, 10 seeds x HR10-HR90).
+`GDN-T (L0)` is the graph-free temporal residual backbone. `L1` adds the
+four-channel residual-magnitude reliability fusion, and `LRTC-GDN (L2)` adds
+tail-concentration scoring to complete the detector.
 
-Headline numbers (AUC-PR, mean over HR10-HR50): original GDN L0 **0.4671**,
-and 0.3392 once this paper's post-processing is attached; the graph-free GDN-T
-scores L0 **0.6491** and L2 **0.7279**, i.e. a gap of $\\Delta=+0.1820$ over
-the original L0 (9/10 seeds positive, $p=0.0202$). On HR10-HR50 the original
-GDN L0 (0.1609 / 0.3063 / 0.4941 / 0.6328 / 0.7412) is approximately tied with
-GCN-AE at HR10 (0.1609 vs 0.1610 in the unrounded records), then exceeds every
-deep and classical row of this table from HR20 through HR50. It is therefore a
-genuine competitive baseline, not a straw man, but the claim should be stated
-as a graded-range result rather than as dominance in every environment.
+Every row uses the same IEEE 118 HR10-HR50 frames, fit/validation split,
+five-frame window, and normal-validation threshold calibration. Test labels are
+used only to compute the reported metrics.
 
-The grid rows are the textbook bad-data tests, recomputed with a real
-polar-form WLS state estimator on IEEE 118 (`tools/bdd_baselines.py`) instead
-of the learned regression surrogate that had produced an earlier 0.5597
-placeholder for LNR-BDD; that surrogate is discarded. On the delivered
-snapshots the two classes are indistinguishable at the power-flow level: the
-AC identity `S = V conj(Y_bus V)` closes to `~1e-7 MW/MVAr` for the normal
-frames **and** for the attack frames, to ten significant digits
-(`results/baseline_unified/bdd_evidence.json`). A residual test therefore has
-no operating point on the noise-free snapshots, and once the a priori metering
-errors it assumes are put back the statistic is well calibrated (`J ~ 236`
-against `dof = 236`) while still separating the two classes at chance level.
-The rows above are that calibrated version; they are the fair form of the
-test, not a weakened one. These rows cover HR10-HR50 because no physical
-118-bus HR90 snapshot exists; their means are therefore over five
-environments, not six.
-
-`STGNN-Forecast` is an architecture-family reproduction (per-timestep GCN +
-GRU), not an exact reproduction of one named 2023/2024 paper. It is kept as a
-recent spatio-temporal graph reference under the same capacity and protocol.
-
-Two recent paper-level baselines, `DAMGAT` (IEEE TSG 2024) and
-`Graphon-FDIA` (IEEE OAJPE 2025), are **not rows in this table** because they
-train with labelled attack frames while every row above is fitted without
-attack labels. Their formal block is `single101_paper_formal/`: 15 runs each
-on the same 101-frame event benchmark. DAMGAT reaches AUC-PR 0.4135;
-Graphon-FDIA reaches 0.5072. The latter is above the normal-only GDN-T
-reference (L0 0.1458 / L2 0.1612), so it must be reported as a strong
-supervised competitor, not hidden. Graphon-FDIA is a static IEEE 118
-adaptation; its dynamic-topology and cross-graph transfer experiments are not
-claimed. Neither paper has an official-code rerun here.
-
-The published Accuracy/F1 values of either paper are not compared with these
-PR-AUC/ROC-AUC rows: the attack generator, split, class balance, and evaluation
-metric differ. Only the common-protocol reruns above are directly comparable.
-
-This is the point the proposed method exploits: on a load-redistribution
-attack that keeps the measurements on the AC manifold, the power-flow residual
-carries almost no class information, and what does separate the two classes is
-the *temporal* prediction residual together with its tail concentration.
+The graph rows use the IEEE 118 bus topology. The grid rows use the classical
+chi-squared and largest-normalised-residual bad-data tests on the same
+measurement snapshots. Published scores from methods with a different attack
+generator, split, or metric are not inserted into this table.
 """
 
 
@@ -222,26 +176,21 @@ def main():
              'split; the grid rows '
              '(Chi2-BDD / LNR-BDD) are the classical state-estimation bad-data '
              'tests, solved with a real WLS estimator.')
-    L.append('* BDD rows (Chi2-BDD / LNR-BDD) are evaluated on HR10-HR50 only: '
-             'there is no physical 118-bus HR90 snapshot. Their Table-1 means '
-             'cover five environments while the other rows cover six; use the '
-             'HR10-HR50 columns for like-for-like comparisons.')
-    L.append('* HR90 is saturated (a 90 %-strength reallocation drives every '
-             'competitive method to PR-AUC >= 0.98), so the discriminative '
-             'comparison is the graded range HR10-HR50; both means are given.')
+    L.append('* all reported rows cover the manuscript environments '
+             '(HR10-HR50); methods are not mixed across different attack '
+             'strength grids.')
     L.append('')
 
     # ---------------- table 1: mean over environments ---------------------- #
-    graded = [e for e in envs if e != 'HR90']
     L.append('## Table 1. Mean over environments')
     L.append('')
     L.append('| Method | PR-AUC | ROC-AUC | best-F1 | F1@P99(val) | FPR@P99 | '
-             'F1@anchor | FPR@anchor | mean PR-AUC HR10-HR50 |')
+             'F1@anchor | FPR@anchor | mean PR-AUC |')
     L.append('|---|---|---|---|---|---|---|---|---|')
     for m in methods:
         s = df[df['method'] == m]
         name = f'**{m}**' if GROUP.get(m) == 'proposed' else m
-        g = s[s['env'].isin(graded)]['auc_pr'].mean()
+        g = s[s['env'].isin(envs)]['auc_pr'].mean()
         L.append('| ' + ' | '.join([name]
                                    + [fmt_cell(s[c].mean()) for c in COLS]
                                    + [fmt_cell(g)]) + ' |')

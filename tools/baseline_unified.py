@@ -19,12 +19,11 @@ Alignment with the main pipeline (main.py):
                     way, so a baseline row and a main-result row share the
                     identical label vector.
   * calibration   : thresholds are percentiles of the detector score on the
-                    validation split only.  Two operating points are reported:
+                    normal validation split only.  Two operating points are
+                    reported:
                       - val P99         (1% false-positive target)
-                      - val FPR anchor  (realised validation FPR of the
-                                         historical GDN-T threshold, i.e. the
-                                         same operating *point* at which the
-                                         proposed method is compared)
+                      - shared anchor   (the same validation operating point
+                                         for L0, L1, and L2 comparisons)
   * labels        : `attack` column of test.csv, cross-checked against the
                     companion label_*.npy when present.
 
@@ -32,7 +31,7 @@ Nothing from the test split - not even its labels - enters fitting or
 calibration.
 
 Usage:
-    python tools/baseline_unified.py -envs HR10 HR20 HR30 HR40 HR50 HR90 -with-main
+    python tools/baseline_unified.py -envs HR10 HR20 HR30 HR40 HR50 -with-main
 """
 
 import argparse
@@ -353,8 +352,8 @@ def main_method_rows(args, env, anchor_fpr):
                                       anchor_fpr))
         agg = {k: float(np.mean([d[k] for d in per_seed])) for k in per_seed[0]}
         agg.update(env=env,
-                   method={'L0': 'GDN-T (L0)', 'L1': '+Magnitude (L1)',
-                           'L2': '+Tail (L2)'}[lvl],
+                   method={'L0': 'GDN-T (L0)', 'L1': 'L1',
+                           'L2': 'LRTC-GDN (L2)'}[lvl],
                    win=args.slide_win, n_seeds=len(per_seed), n_test=int(len(y)),
                    n_pos=int(y.sum()), base_rate=float(y.mean()), source='main')
         rows.append(agg)
@@ -365,16 +364,16 @@ def main_method_rows(args, env, anchor_fpr):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('-data_root', type=str,
-                    default='data/load_redistribution/HR')
+                    default='data/ieee118/hr')
     ap.add_argument('-envs', type=str, nargs='+',
-                    default=['HR10', 'HR20', 'HR30', 'HR40', 'HR50', 'HR90'])
+                    default=['HR10', 'HR20', 'HR30', 'HR40', 'HR50'])
     ap.add_argument('-win', type=int, nargs='+', default=[5])
     ap.add_argument('-slide_win', type=int, default=5)
     ap.add_argument('-val_ratio', type=float, default=0.2)
     ap.add_argument('-seeds', type=int, nargs='+', default=[0, 1, 2, 3, 4])
     ap.add_argument('-anchor_fpr', type=float, default=0.6130653266331658,
-                    help='realised validation FPR of the historical GDN-T threshold, '
-                         'i.e. the operating point the proposed method is compared at')
+                    help='shared validation operating point for the L0/L1/L2 '
+                         'comparison')
     ap.add_argument('-methods', type=str, nargs='+', default=None)
     ap.add_argument('-with-main', action='store_true',
                     help='also score the saved main-method results (L0/L1/L2)')

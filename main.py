@@ -1659,10 +1659,10 @@ if __name__ == "__main__":
     parser.add_argument('-dim', type=int, default=64)
     parser.add_argument('-embedding_dim', type=int, default=None)
     parser.add_argument('-slide_stride', type=int, default=1)
-    parser.add_argument('-save_path_pattern', type=str, default='ele')
+    parser.add_argument('-save_path_pattern', type=str, default='ieee118')
     parser.add_argument('-save_model_name', type=str, default='',
                         help='指定 checkpoint 文件名（如 best_seed7.pt）。留空则用时间戳命名。')
-    parser.add_argument('-dataset', type=str, default='ele')
+    parser.add_argument('-dataset', type=str, default='ieee118')
     parser.add_argument('-device', type=str, default='cuda')
     parser.add_argument('-random_seed', type=int, default=5)
     parser.add_argument('-comment', type=str, default='')
@@ -1722,7 +1722,7 @@ if __name__ == "__main__":
     parser.add_argument('-graph_structure', type=str, default='fc',
                         choices=['fc', 'topology'],
                         help="Which edge set '-graph_mode physical' consumes: "
-                             "'fc' = fully connected (data/ele/list.txt), "
+                             "'fc' = fully connected (data/ieee118/list.txt), "
                              "'topology' = physical IEEE bus topology "
                              "(data/<dataset>/topology_edges.json).")
     parser.add_argument('-norm_type', type=str, default='layer', choices=['batch', 'layer'])

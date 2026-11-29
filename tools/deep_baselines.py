@@ -320,9 +320,9 @@ FITTERS = {'LSTM-ED': fit_lstmed, 'USAD': fit_usad, 'TranAD': fit_tranad}
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('-data_root', type=str,
-                    default='data/load_redistribution/HR')
+                    default='data/ieee118/hr')
     ap.add_argument('-envs', type=str, nargs='+',
-                    default=['HR10', 'HR20', 'HR30', 'HR40', 'HR50', 'HR90'])
+                    default=['HR10', 'HR20', 'HR30', 'HR40', 'HR50'])
     ap.add_argument('-methods', type=str, nargs='+', default=list(ALL_DEEP))
     ap.add_argument('-seeds', type=int, nargs='+', default=[0, 1, 2])
     ap.add_argument('-epochs', type=int, default=30)
