@@ -1,7 +1,8 @@
-# RE-GDN-T
+# LRTC-GDN
 
-Reference implementation for detecting and localizing AC-consistent load
-redistribution attacks in power systems.
+Reference implementation of the local-residual and tail-concentration
+enhanced graph deviation network (LRTC-GDN) for detecting and localizing
+AC-consistent load redistribution attacks in power systems.
 
 The method builds a node-level temporal residual field from voltage magnitude,
 voltage angle, active power, and reactive power measurements. A residual

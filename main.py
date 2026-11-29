@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 连续攻击正向/反向实验稳定版本（GDN-T + PCA）
-+ Tail-aware RE-GDN-T 阶梯评估（-use_tail）
++ Tail-aware LRTC-GDN 阶梯评估（-use_tail）
 """
 
 import os
@@ -746,7 +746,7 @@ class Main:
     # Tail-aware Ladder Evaluation
     # ================================================================
     def run_tail_eval(self):
-        """Tail-aware RE-GDN-T 阶梯评估（含 Tail 定位）"""
+        """Tail-aware LRTC-GDN 阶梯评估（含 Tail 定位）"""
         from collections import Counter
         from sklearn.metrics import (
             average_precision_score as _ap,
@@ -757,7 +757,7 @@ class Main:
         from tail.ladder_evaluator import eval_ladder
 
         print("\n" + "=" * 78)
-        print("Tail-aware RE-GDN-T Ladder Evaluation (Normal-calibrated + Localization)")
+        print("Tail-aware LRTC-GDN Ladder Evaluation (Normal-calibrated + Localization)")
         print("=" * 78)
 
         if not self.env_config['load_model_path']:

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Tail-aware RE-GDN-T Ladder Evaluator (with localization support)
+Tail-aware LRTC-GDN Ladder Evaluator (with localization support)
 """
 
 import numpy as np
