@@ -36,7 +36,9 @@ selection.
 | `tools/` | Seed training, batch evaluation, baselines, and result summaries. |
 | `data/ieee118/` | IEEE 118 metadata, five HR cases, and the Single101 set. |
 | `data/ieee57/` | IEEE 57 metadata and five manuscript HR cases. |
-| `pretrained/` | Ten released seeds for IEEE 118 and IEEE 57. |
+| `pretrained/` | Ten released seeds for IEEE 118 and IEEE 57, plus seed-1 graph controls used by the efficiency benchmark. |
+| `results/efficiency_20261201/` | Forward cost, backbone training cost, and full tail-evaluation cost. |
+| `results/inspection_value_20261201/` | Post-alarm inspection-budget and candidate-coverage evidence. |
 
 ## Included datasets
 
@@ -193,3 +195,80 @@ python tools/deep_baselines.py --help
 python tools/ablation_summary.py --help
 python tools/make_baseline_table.py --help
 ```
+
+## Efficiency and inspection-budget evidence
+
+The manuscript reports three distinct measurements. They use different
+scopes and should not be combined into a single end-to-end latency claim.
+
+| Measurement | Reported value | Scope |
+| --- | ---: | --- |
+| Detection and residual modules | 64,185 parameters | GDN-T plus the four channel AEs |
+| Graph-free GDN-T forward time | 0.409 ms/window | Batch 1, five-frame window, forward pass only |
+| 30-epoch backbone training | 42.15 +/- 3.32 s | Five seeds, graph-free backbone |
+| HR50 tail calibration, evaluation, and localisation | 17.26 +/- 0.25 s | Five seeds |
+| Mean buses checked for complete coverage | 11.8 of 118 | 21 physical events, retrospective analysis |
+| Median buses checked for complete coverage | 5.2 of 118 | 21 physical events, retrospective analysis |
+| Mean inspection-range reduction | 90.0% | Relative to checking all 118 buses |
+
+### Forward cost
+
+The graph-free, physical-topology, and fully-connected seed-1 checkpoints are
+included under `pretrained/`. The benchmark measures one GDN-T forward pass on
+a five-frame window and excludes residual-channel AEs, calibration, scoring,
+event aggregation, and localisation.
+
+```bash
+python tools/benchmark_inference_efficiency.py --device cuda:0
+```
+
+### Training and offline calibration cost
+
+The training benchmark covers 30-epoch graph-free GDN-T backbone training for
+five seeds. The tail-evaluation benchmark loads those backbones and measures
+the complete offline path, including residual extraction, channel-wise
+calibration AEs, scoring, and P-channel localisation.
+
+```bash
+python tools/run_training_cost_benchmark.py \
+  --python python \
+  --data-root data/ieee118/hr \
+  --device cuda:0
+
+python tools/benchmark_full_tail_eval_cost.py \
+  --python python \
+  --data-root data/ieee118/hr \
+  --checkpoint-dir pretrained/ieee118 \
+  --device cuda:0
+```
+
+### Inspection budget
+
+The released analysis reuses the P-channel reconstruction residual over each
+physical event window and ranks all 118 buses. Ten seed runs are first
+averaged within each physical event; the seed-run count is therefore not an
+independent-event sample size.
+
+```bash
+python tools/evaluate_inspection_value.py \
+  --result-root results/supplement_localization_attack_20261025 \
+  --single101-truth-root data/ieee118/single101 \
+  --multievent-truth-root data/ieee118/multievent
+```
+
+The raw localisation NPZ inputs are intentionally not duplicated in the
+repository. Their processed outputs, including event-level records and the
+random-ranking reference, are released under
+`results/inspection_value_20261201/`.
+
+## Result interpretation
+
+- `0.409 ms` is the graph-free GDN-T forward time per five-frame window at
+  batch size 1, not end-to-end detection latency.
+- The fully-connected batch-256 run exceeded the 8 GB laptop GPU and is
+  reported as out of memory rather than replaced by an estimate.
+- Any-hit@k means that at least one attacked bus is included in the candidate
+  set. It does not mean that every attacked bus has been recovered.
+- The inspection-budget result is retrospective candidate coverage. It does
+  not establish automatic remediation, real-grid deployment, or a false-alarm
+  guarantee.

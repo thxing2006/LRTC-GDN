@@ -1,0 +1,129 @@
+[graph] structure=fully connected (472 nodes for dataset "ele")
+
+==============================================================================
+Tail-aware RE-GDN-T Ladder Evaluation (Normal-calibrated + Localization)
+==============================================================================
+
+[Run] seed=5  hr=HR50  device=cuda:0
+[Run] ae_seed = 5  (residual-AE 初始化；GDN-T checkpoint 不受影响)
+[Run] checkpoint = D:\RE-GDN-T\pretrained\ele\best_seed5.pt
+[Run] checkpoint sha256 = 77b5458ee43ec9d2e3038a0b0dc5dc1a8205759b542eec97f9c2e05352556344
+[Run] checkpoint seed = 5 (source=explicit)  <-- 已与 -random_seed=5 校验一致
+GDN 测试完成，耗时 0.69 秒，平均 Loss: 0.01633474
+GDN 测试完成，耗时 0.12 秒，平均 Loss: 0.02069148
+
+==========================================================================================
+[Anchor] seed=5  hr=HR50  checkpoint=best_seed5.pt
+==========================================================================================
+  normal GDN feature score shape      : (472, 199) (n_feature x T_val)
+  historical_thr = pooled P99        : 1.747962
+  gdn_normal_frame raw FPR           : 26.1307%
+  anchor_fpr (clip [0.001, 0.990]) : 26.1307%   clip_active=False
+  anchor_q = 1 - anchor_fpr          : 0.738693 (73.8693%)
+  primary target FPR                 : 1.0000% (q=0.990000)
+  gdn_normal_frame: n=199 min=0.000000 mean=6.422699 std=13.402035 P50=1.456828 P95=41.464213 P99=55.301427 max=63.392480
+
+[Residual] Extracting...
+GDN 测试完成，耗时 0.57 秒，平均 Loss: 0.02097292
+GDN 测试完成，耗时 0.12 秒，平均 Loss: 0.02069148
+  train residual: (796, 472)
+  val   residual: (199, 472)
+  cal   residual: (199, 472)
+  test  residual: (995, 472)
+  [shape check] train/val/test 均应为 [T, n_bus x 4]，当前 n_bus x 4 = 472 (= 118 bus x 4 channel)，三者列数一致: True
+  [raw |err| per-frame, 未归一化]
+    train  mean=0.105532 P50=0.108282 P90=0.134734 P99=0.170182 max=0.187244
+    val    mean=0.104989 P50=0.107477 P90=0.134359 P99=0.166401 max=0.187130
+    calibration mean=0.104989 P50=0.107477 P90=0.134359 P99=0.166401 max=0.187130
+    test   mean=0.092467 P50=0.092274 P90=0.093915 P99=0.095289 max=0.095784
+
+[Global Calibration]
+  Total normal windows: 796
+  outer_seed=5  ae_seed_base=2500
+  input shapes: ch0=(796, 118), ch1=(796, 118), ch2=(796, 118), ch3=(796, 118)  (all T equal: True)
+  k=00  V=19584.4059  Angle=0.9494  P=2.9963  Q=23888.3613
+  k=01  V=22909.8241  Angle=0.5751  P=1.5489  Q=27289.6977
+  k=02  V=13995.9852  Angle=0.6149  P=2.0288  Q=23167.9184
+  k=03  V=29249.4290  Angle=0.5670  P=2.4966  Q=35023.6419
+  k=04  V=20326.5709  Angle=0.6404  P=2.0024  Q=25085.5273
+  k=05  V=18047.4039  Angle=0.5861  P=2.9053  Q=21037.6245
+  k=06  V=24119.8600  Angle=0.5865  P=1.9994  Q=30377.0210
+  k=07  V=25740.8431  Angle=0.7686  P=3.2305  Q=33579.5654
+  k=08  V=32085.4168  Angle=0.6370  P=1.6075  Q=41132.4599
+  k=09  V=23086.1950  Angle=0.6441  P=2.2676  Q=26564.5746
+
+  >>> GLOBAL WEIGHTS w*:
+          V: 0.0000  (std=0.0000)
+      Angle: 0.7784  (std=0.0348)
+          P: 0.2215  (std=0.0348)
+          Q: 0.0000  (std=0.0000)
+
+[Ladder] Evaluating...
+  [eval_ladder] outer_seed=5  ae_seed_base=1050  channel AE seeds = [1050, 1051, 1052, 1053]
+
+[Alignment] L0_test=990  L1_test=990  L2_test=990  labels=990  L0_cal=194  L1_cal=199  L2_cal=199
+
+  [L0-historical] 原始协议: thr = pooled P99 = 1.747962, n_pred_pos=197/990
+
+  [L0: GDN-T] operating point / distribution diagnostics
+    cal_frame : n=194 min=0.489499 mean=6.573625 std=13.539743 P50=1.458275 P95=42.692729 P99=55.714233 max=63.392480
+    tau = quantile(cal_frame, target_fpr=1.0000%) = 63.392414
+    calibration FPR = 0.5155% over 194 frames
+    test_frame: n=990 min=0.601180 mean=1.753612 std=2.378502 P50=0.950741 P95=6.516207 P99=13.481796 max=13.818160
+    n_test=990  n_attack=101 (10.2020%)  n_pred_pos=0 (0.0000%)
+
+  [L1: +Mag] operating point / distribution diagnostics
+    cal_frame : n=199 min=-1.030314 mean=0.647020 std=1.639484 P50=0.143436 P95=4.402780 P99=7.231963 max=7.856679
+    tau = quantile(cal_frame, target_fpr=1.0000%) = 7.365079
+    calibration FPR = 0.5025% over 199 frames
+    test_frame: n=990 min=-0.737314 mean=-0.370305 std=0.666787 P50=-0.619251 P95=1.083453 P99=2.690498 max=2.840993
+    n_test=990  n_attack=101 (10.2020%)  n_pred_pos=0 (0.0000%)
+
+  [L2: +Tail] operating point / distribution diagnostics
+    cal_frame : n=199 min=-0.642682 mean=0.583188 std=1.065874 P50=0.204569 P95=2.465723 P99=3.840837 max=4.601571
+    tau = quantile(cal_frame, target_fpr=1.0000%) = 3.954803
+    calibration FPR = 0.5025% over 199 frames
+    test_frame: n=990 min=-0.437440 mean=0.137369 std=1.196756 P50=-0.246426 P95=2.594275 P99=5.959636 max=6.284098
+    n_test=990  n_attack=101 (10.2020%)  n_pred_pos=31 (3.1313%)
+
+==========================================================================================
+Ladder Results (D:\Topology\ATTACK\Load_Redistribution\HR\HR50)
+评估窗口: time index >= 10  (window=5, res_win=5)
+Operating Point: anchor_q = 73.8693%  (≈ 26.13% frame-level FPR)
+==========================================================================================
+
+[Table A: Historical L0 — 复现原 GDN-T 协议]
+  Method                  AUC        Thr     Prec      Rec       F1
+  L0-historical        0.9959   1.747962   0.5076   0.9901   0.6711
+
+[Table B: Historical-anchored Ladder — 主结果]
+  Method                  AUC        Thr     Prec      Rec       F1
+  L0: GDN-T            0.9959  63.392414   0.0000   0.0000   0.0000
+  L1: +Mag             0.9993   7.365079   0.0000   0.0000   0.0000
+  L2: +Tail            0.9993   3.954803   1.0000   0.3069   0.4697
+
+[Table B Δ (vs L0-anchored)]
+  L1: +Mag           ΔAUC=+0.0034  ΔF1=+0.0000  ΔRec=+0.0000
+  L2: +Tail          ΔAUC=+0.0034  ΔF1=+0.4697  ΔRec=+0.3069
+
+==========================================================================================
+Tail Localization on P-channel (基于 Tail AE 的节点级重构误差)
+==========================================================================================
+[WARN] No events.csv under D:\Topology\ATTACK\Load_Redistribution\HR\HR50; ground-truth localization unavailable.
+
+攻击期 top-1 节点频次 (top-10):
+  BUS 56:  61
+  BUS 57:  40
+
+推断攻击节点 (top-1 频次前 3): [56, 57]
+Ground truth 攻击节点: []
+
+Top-K hit rate (vs ground truth []):
+     K   Attack HitRate   Normal HitRate   Attack AvgHits
+     1           0.00%           0.00%            0.00
+     3           0.00%           0.00%            0.00
+     5           0.00%           0.00%            0.00
+    10           0.00%           0.00%            0.00
+Event-level localization:
+==========================================================================================
+[Saved] D:\RE-GDN-T\results\efficiency_20261201\full_tail_eval_cost\tail_eval_eff_full_HR50_seed5.json

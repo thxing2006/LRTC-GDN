@@ -1,0 +1,250 @@
+{
+  "environment": {
+    "python": "3.10.20",
+    "torch": "1.13.1+cu117",
+    "cuda": "11.7",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_total_memory_mb": 8187.5,
+    "platform": "Windows-10-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "process_peak_rss_mb": 13313.7109375
+  },
+  "parameters": {
+    "gdn_t_parameters": 31169,
+    "node_embedding_parameters": 30208,
+    "gdn_t_parameters_excluding_embedding": 961,
+    "channel_ae_parameters_each": 8254,
+    "four_channel_ae_parameters": 33016,
+    "gdn_t_plus_four_channel_ae_parameters": 64185
+  },
+  "protocol": {
+    "node_num": 472,
+    "input_shape": [
+      "batch",
+      472,
+      5
+    ],
+    "feature_order": [
+      "V",
+      "theta",
+      "P",
+      "Q"
+    ],
+    "checkpoint_seed": 1,
+    "warmups": {
+      "batch_1": 50,
+      "batch_256": 50
+    },
+    "timed_runs": {
+      "batch_1": 500,
+      "batch_256": 100
+    },
+    "synchronization": "torch.cuda.synchronize before and after every timed forward"
+  },
+  "results": [
+    {
+      "name": "graph_free",
+      "checkpoint": "D:\\RE-GDN-T\\pretrained\\ele\\best_seed1.pt",
+      "checkpoint_sha256": "6dd717cfb1de1a2569935ea228961daeda9a5d57c20174eeb3865dc640a7b046",
+      "checkpoint_bytes": 129259,
+      "graph_mode": "none",
+      "graph_structure": "fc",
+      "batch_size": 1,
+      "directed_edges_per_sample": 222312,
+      "warmups": 50,
+      "timed_runs": 500,
+      "status": "ok",
+      "error": null,
+      "batch_latency_ms": {
+        "mean": 0.4092420003435109,
+        "median": 0.35084999399259686,
+        "p95": 0.7410299949697217,
+        "p99": 0.8701329966424955,
+        "min": 0.3220999933546409,
+        "max": 1.2608000106411055,
+        "sd": 0.13684461361856054,
+        "n": 500
+      },
+      "per_window_ms": {
+        "mean": 0.4092420003435109,
+        "median": 0.35084999399259686,
+        "p95": 0.7410299949697217,
+        "p99": 0.8701329966424955,
+        "min": 0.3220999933546409,
+        "max": 1.2608000106411055,
+        "sd": 0.13684461361856054,
+        "n": 500
+      },
+      "windows_per_s": 2443.5419608950615,
+      "peak_allocated_mb": 4.35302734375,
+      "peak_reserved_mb": 22.0
+    },
+    {
+      "name": "graph_free",
+      "checkpoint": "D:\\RE-GDN-T\\pretrained\\ele\\best_seed1.pt",
+      "checkpoint_sha256": "6dd717cfb1de1a2569935ea228961daeda9a5d57c20174eeb3865dc640a7b046",
+      "checkpoint_bytes": 129259,
+      "graph_mode": "none",
+      "graph_structure": "fc",
+      "batch_size": 256,
+      "directed_edges_per_sample": 222312,
+      "warmups": 50,
+      "timed_runs": 100,
+      "status": "ok",
+      "error": null,
+      "batch_latency_ms": {
+        "mean": 9.690287000557873,
+        "median": 9.422849994734861,
+        "p95": 11.347104997548739,
+        "p99": 14.888061997044135,
+        "min": 8.247700010542758,
+        "max": 15.379300006316043,
+        "sd": 1.2150932371286176,
+        "n": 100
+      },
+      "per_window_ms": {
+        "mean": 0.03785268359592919,
+        "median": 0.03680800779193305,
+        "p95": 0.04432462889667476,
+        "p99": 0.05815649217595365,
+        "min": 0.03221757816618265,
+        "max": 0.060075390649672045,
+        "sd": 0.0047464579575336625,
+        "n": 100
+      },
+      "windows_per_s": 26418.20618783138,
+      "peak_allocated_mb": 188.71533203125,
+      "peak_reserved_mb": 202.0
+    },
+    {
+      "name": "fully_connected",
+      "checkpoint": "D:\\RE-GDN-T\\pretrained\\ele_fc\\best_seed1.pt",
+      "checkpoint_sha256": "c0fac8418316f0fd6c5961452c2b6f1b07dae27ba16b626329bdf84f5e60fbd9",
+      "checkpoint_bytes": 129259,
+      "graph_mode": "physical",
+      "graph_structure": "fc",
+      "batch_size": 1,
+      "directed_edges_per_sample": 222312,
+      "warmups": 50,
+      "timed_runs": 500,
+      "status": "ok",
+      "error": null,
+      "batch_latency_ms": {
+        "mean": 6.936654799850658,
+        "median": 6.8829999945592135,
+        "p95": 7.591190002131043,
+        "p99": 7.954402003670111,
+        "min": 6.282299989834428,
+        "max": 8.135199997923337,
+        "sd": 0.3633846079374882,
+        "n": 500
+      },
+      "per_window_ms": {
+        "mean": 6.936654799850658,
+        "median": 6.8829999945592135,
+        "p95": 7.591190002131043,
+        "p99": 7.954402003670111,
+        "min": 6.282299989834428,
+        "max": 8.135199997923337,
+        "sd": 0.3633846079374882,
+        "n": 500
+      },
+      "windows_per_s": 144.16170745898,
+      "peak_allocated_mb": 286.77099609375,
+      "peak_reserved_mb": 310.0
+    },
+    {
+      "name": "fully_connected",
+      "checkpoint": "D:\\RE-GDN-T\\pretrained\\ele_fc\\best_seed1.pt",
+      "checkpoint_sha256": "c0fac8418316f0fd6c5961452c2b6f1b07dae27ba16b626329bdf84f5e60fbd9",
+      "checkpoint_bytes": 129259,
+      "graph_mode": "physical",
+      "graph_structure": "fc",
+      "batch_size": 256,
+      "directed_edges_per_sample": 222312,
+      "warmups": 50,
+      "timed_runs": 100,
+      "status": "oom",
+      "error": "CUDA out of memory. Tried to allocate 13.60 GiB (GPU 0; 8.00 GiB total capacity; 15.36 GiB already allocated; 0 bytes free; 15.38 GiB reserved in total by PyTorch) If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.  See documentation for Memory Management and PYTORCH_CUDA_ALLOC_CONF",
+      "batch_latency_ms": null,
+      "per_window_ms": null,
+      "windows_per_s": null,
+      "peak_allocated_mb": 15730.7880859375,
+      "peak_reserved_mb": 15748.0
+    },
+    {
+      "name": "physical_topology",
+      "checkpoint": "D:\\RE-GDN-T\\pretrained\\ele_topology\\best_seed1.pt",
+      "checkpoint_sha256": "dc1bafdd30c5a8edbc774dc794974f54e5848a8e6126effcdeb1d9cf0060a723",
+      "checkpoint_bytes": 129259,
+      "graph_mode": "physical",
+      "graph_structure": "topology",
+      "batch_size": 1,
+      "directed_edges_per_sample": 7144,
+      "warmups": 50,
+      "timed_runs": 500,
+      "status": "ok",
+      "error": null,
+      "batch_latency_ms": {
+        "mean": 1.1880814002361149,
+        "median": 1.1101999989477918,
+        "p95": 1.6719750085030678,
+        "p99": 2.058180011954391,
+        "min": 0.8776000031502917,
+        "max": 3.40469999355264,
+        "sd": 0.266763275643428,
+        "n": 500
+      },
+      "per_window_ms": {
+        "mean": 1.1880814002361149,
+        "median": 1.1101999989477918,
+        "p95": 1.6719750085030678,
+        "p99": 2.058180011954391,
+        "min": 0.8776000031502917,
+        "max": 3.40469999355264,
+        "sd": 0.266763275643428,
+        "n": 500
+      },
+      "windows_per_s": 841.6931700144988,
+      "peak_allocated_mb": 10.1611328125,
+      "peak_reserved_mb": 22.0
+    },
+    {
+      "name": "physical_topology",
+      "checkpoint": "D:\\RE-GDN-T\\pretrained\\ele_topology\\best_seed1.pt",
+      "checkpoint_sha256": "dc1bafdd30c5a8edbc774dc794974f54e5848a8e6126effcdeb1d9cf0060a723",
+      "checkpoint_bytes": 129259,
+      "graph_mode": "physical",
+      "graph_structure": "topology",
+      "batch_size": 256,
+      "directed_edges_per_sample": 7144,
+      "warmups": 50,
+      "timed_runs": 100,
+      "status": "ok",
+      "error": null,
+      "batch_latency_ms": {
+        "mean": 58.9930859998276,
+        "median": 58.86110000574263,
+        "p95": 60.576750007021474,
+        "p99": 61.58304999335087,
+        "min": 57.0099000033224,
+        "max": 61.894899990875274,
+        "sd": 0.9817187016868534,
+        "n": 100
+      },
+      "per_window_ms": {
+        "mean": 0.23044174218682656,
+        "median": 0.22992617189743214,
+        "p95": 0.23662792971492763,
+        "p99": 0.24055878903652683,
+        "min": 0.22269492188797813,
+        "max": 0.24177695308935654,
+        "sd": 0.003834838678464271,
+        "n": 100
+      },
+      "windows_per_s": 4339.491580432801,
+      "peak_allocated_mb": 2540.0439453125,
+      "peak_reserved_mb": 3038.0
+    }
+  ]
+}

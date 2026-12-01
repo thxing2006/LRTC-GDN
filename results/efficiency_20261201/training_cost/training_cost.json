@@ -1,0 +1,100 @@
+{
+  "environment": {
+    "python": "3.10.20",
+    "executable": "D:\\ANACONDA\\envs\\gdn_new\\python.exe",
+    "torch": "1.13.1+cu117",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "platform": "Windows-10-10.0.26200-SP0"
+  },
+  "protocol": {
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "epochs": 30,
+    "batch": 256,
+    "grad_accum": 1,
+    "slide_win": 5,
+    "graph_mode": "none",
+    "save_path_pattern": "ele_eff_main"
+  },
+  "command_template": "D:\\ANACONDA\\envs\\gdn_new\\python.exe main.py -data_path D:\\Topology\\ATTACK\\Load_Redistribution\\HR\\HR50 -save_path_pattern ele_eff_main -save_model_name best_seed1.pt -slide_stride 1 -slide_win 5 -batch 256 -grad_accum 1 -epoch 30 -comment msl -random_seed 1 -decay 0 -dim 64 -out_layer_num 1 -out_layer_inter_dim 128 -val_ratio 0.2 -report val -topk 5 -device cuda:0 -graph_mode none -graph_structure fc",
+  "runs": [
+    {
+      "seed": 1,
+      "elapsed_seconds": 48.08313359999738,
+      "seconds_per_epoch": 1.6027711199999126,
+      "exit_code": 0,
+      "command": "D:\\ANACONDA\\envs\\gdn_new\\python.exe main.py -data_path D:\\Topology\\ATTACK\\Load_Redistribution\\HR\\HR50 -save_path_pattern ele_eff_main -save_model_name best_seed1.pt -slide_stride 1 -slide_win 5 -batch 256 -grad_accum 1 -epoch 30 -comment msl -random_seed 1 -decay 0 -dim 64 -out_layer_num 1 -out_layer_inter_dim 128 -val_ratio 0.2 -report val -topk 5 -device cuda:0 -graph_mode none -graph_structure fc",
+      "log_path": "D:\\RE-GDN-T\\results\\efficiency_20261201\\training_cost\\train_seed1.log",
+      "checkpoint_path": "D:\\RE-GDN-T\\pretrained\\ele_eff_main\\best_seed1.pt",
+      "checkpoint_exists": 1,
+      "checkpoint_bytes": 129259,
+      "checkpoint_sha256": "6dd717cfb1de1a2569935ea228961daeda9a5d57c20174eeb3865dc640a7b046",
+      "started_at": "2026-12-01T21:31:56"
+    },
+    {
+      "seed": 2,
+      "elapsed_seconds": 40.65154980000807,
+      "seconds_per_epoch": 1.3550516600002689,
+      "exit_code": 0,
+      "command": "D:\\ANACONDA\\envs\\gdn_new\\python.exe main.py -data_path D:\\Topology\\ATTACK\\Load_Redistribution\\HR\\HR50 -save_path_pattern ele_eff_main -save_model_name best_seed2.pt -slide_stride 1 -slide_win 5 -batch 256 -grad_accum 1 -epoch 30 -comment msl -random_seed 2 -decay 0 -dim 64 -out_layer_num 1 -out_layer_inter_dim 128 -val_ratio 0.2 -report val -topk 5 -device cuda:0 -graph_mode none -graph_structure fc",
+      "log_path": "D:\\RE-GDN-T\\results\\efficiency_20261201\\training_cost\\train_seed2.log",
+      "checkpoint_path": "D:\\RE-GDN-T\\pretrained\\ele_eff_main\\best_seed2.pt",
+      "checkpoint_exists": 1,
+      "checkpoint_bytes": 129259,
+      "checkpoint_sha256": "35318e1df723bc463088304d243c3e5bf17f1cf08f81c986ab7f29d4d901aec1",
+      "started_at": "2026-12-01T21:32:37"
+    },
+    {
+      "seed": 3,
+      "elapsed_seconds": 40.61117990000639,
+      "seconds_per_epoch": 1.3537059966668796,
+      "exit_code": 0,
+      "command": "D:\\ANACONDA\\envs\\gdn_new\\python.exe main.py -data_path D:\\Topology\\ATTACK\\Load_Redistribution\\HR\\HR50 -save_path_pattern ele_eff_main -save_model_name best_seed3.pt -slide_stride 1 -slide_win 5 -batch 256 -grad_accum 1 -epoch 30 -comment msl -random_seed 3 -decay 0 -dim 64 -out_layer_num 1 -out_layer_inter_dim 128 -val_ratio 0.2 -report val -topk 5 -device cuda:0 -graph_mode none -graph_structure fc",
+      "log_path": "D:\\RE-GDN-T\\results\\efficiency_20261201\\training_cost\\train_seed3.log",
+      "checkpoint_path": "D:\\RE-GDN-T\\pretrained\\ele_eff_main\\best_seed3.pt",
+      "checkpoint_exists": 1,
+      "checkpoint_bytes": 129259,
+      "checkpoint_sha256": "3ff9694d2b272ae0371b9087c96bec2647974c6e9295af7369869beaf45509e4",
+      "started_at": "2026-12-01T21:33:17"
+    },
+    {
+      "seed": 4,
+      "elapsed_seconds": 40.67714060000435,
+      "seconds_per_epoch": 1.3559046866668116,
+      "exit_code": 0,
+      "command": "D:\\ANACONDA\\envs\\gdn_new\\python.exe main.py -data_path D:\\Topology\\ATTACK\\Load_Redistribution\\HR\\HR50 -save_path_pattern ele_eff_main -save_model_name best_seed4.pt -slide_stride 1 -slide_win 5 -batch 256 -grad_accum 1 -epoch 30 -comment msl -random_seed 4 -decay 0 -dim 64 -out_layer_num 1 -out_layer_inter_dim 128 -val_ratio 0.2 -report val -topk 5 -device cuda:0 -graph_mode none -graph_structure fc",
+      "log_path": "D:\\RE-GDN-T\\results\\efficiency_20261201\\training_cost\\train_seed4.log",
+      "checkpoint_path": "D:\\RE-GDN-T\\pretrained\\ele_eff_main\\best_seed4.pt",
+      "checkpoint_exists": 1,
+      "checkpoint_bytes": 129259,
+      "checkpoint_sha256": "97142020027493dc1578c40f613ad097ad74ed5e9205b0985b45b42a311ea52f",
+      "started_at": "2026-12-01T21:33:58"
+    },
+    {
+      "seed": 5,
+      "elapsed_seconds": 40.73966780000774,
+      "seconds_per_epoch": 1.3579889266669245,
+      "exit_code": 0,
+      "command": "D:\\ANACONDA\\envs\\gdn_new\\python.exe main.py -data_path D:\\Topology\\ATTACK\\Load_Redistribution\\HR\\HR50 -save_path_pattern ele_eff_main -save_model_name best_seed5.pt -slide_stride 1 -slide_win 5 -batch 256 -grad_accum 1 -epoch 30 -comment msl -random_seed 5 -decay 0 -dim 64 -out_layer_num 1 -out_layer_inter_dim 128 -val_ratio 0.2 -report val -topk 5 -device cuda:0 -graph_mode none -graph_structure fc",
+      "log_path": "D:\\RE-GDN-T\\results\\efficiency_20261201\\training_cost\\train_seed5.log",
+      "checkpoint_path": "D:\\RE-GDN-T\\pretrained\\ele_eff_main\\best_seed5.pt",
+      "checkpoint_exists": 1,
+      "checkpoint_bytes": 129259,
+      "checkpoint_sha256": "77b5458ee43ec9d2e3038a0b0dc5dc1a8205759b542eec97f9c2e05352556344",
+      "started_at": "2026-12-01T21:34:39"
+    }
+  ],
+  "summary": {
+    "n_success": 5,
+    "mean_seconds": 42.152534340004784,
+    "sd_seconds": 3.3156339601014597,
+    "median_seconds": 40.67714060000435,
+    "min_seconds": 40.61117990000639,
+    "max_seconds": 48.08313359999738
+  }
+}

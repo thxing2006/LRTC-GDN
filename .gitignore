@@ -14,3 +14,12 @@ Thumbs.db
 results/
 logs/
 *.npz
+
+# Curated result snapshots released with the manuscript
+!results/
+results/*
+!results/README.md
+!results/efficiency_20261201/
+!results/efficiency_20261201/**
+!results/inspection_value_20261201/
+!results/inspection_value_20261201/**
