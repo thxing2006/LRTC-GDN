@@ -263,7 +263,7 @@ Figure~\ref{fig:1} summarises this failure boundary and the information retained
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig1_threat_and_failure.pdf}
+\includegraphics[width=\linewidth]{figures/fig1_threat_and_failure.png}
 \caption{Failure mechanism of static BDD under AC-consistent load redistribution. (a) Two-hop neighbourhood around the attacked buses; coral circles mark attacked buses and light-blue circles mark normal neighbours. (b) Static WLS statistic \(J_t\) for normal and attacked frames, with the \(\chi^{2}_{236}\) reference; the inset magnifies the distribution peak. (c) Nine-frame smoothed L0, L1 and L2 temporal scores for HR10 seed 1, with the shaded interval marking the attack period.}
 \label{fig:1}
 \end{figure}
@@ -283,7 +283,7 @@ Static BDD cannot determine whether an AC-feasible state remains on a normal tra
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig2_framework.pdf}
+\includegraphics[width=\linewidth]{figures/fig2_framework.png}
 \caption{Overall LRTC-GDN framework. Stage 1 constructs the node-level residual field from multichannel windows using a graph-free node predictor and channel-wise residual autoencoders. Stage 2 forms amplitude and top-three concentration scores, fuses them with normal-validation weights and calibrates the tail threshold. Stage 3 performs online alarming and P-channel candidate ranking. The lower panel traces normal training and validation parameters.}
 \label{fig:2}
 \end{figure}
@@ -569,7 +569,7 @@ Figure~\ref{fig:4} shows the channel-wise residual field, the tail-concentration
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig4a_residual_heatmap.pdf}
+\includegraphics[width=\linewidth]{figures/fig4a_residual_heatmap.png}
 \caption{Node-level residual structure and score calibration. (a1)--(a4) \(V\), angle, \(P\) and \(Q\) residual fields, respectively; residual amplitude is normalised to the 99th percentile. (b) Top-one versus top-three residual shares for 889 normal and 101 attack frames. (c) Empirical fused L2 score distributions; the normal and attack means are approximately \(-0.095\) and \(0.140\), respectively, and the dashed line marks the calibrated threshold \(\lambda_s\approx1.650\).}
 \label{fig:4}
 \end{figure}
@@ -719,7 +719,7 @@ To isolate the source of the gain, we compare the three ablation variants under 
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig5_main_performance.pdf}
+\includegraphics[width=\linewidth]{figures/fig5_main_performance.png}
 \caption{IEEE 118-bus detection performance. (a) Full-baseline AUC-PR matrix for external methods, ablations and LRTC-GDN across HR10--HR50. (b) Intensity trajectories for L0, L1 and L2. (c) Paired net AUC-PR gains over attack intensity. Chance-level AUC-PR is \(0.102\). L1 slightly exceeds L2 at HR50 (\(0.933\) vs. \(0.932\)).}
 \label{fig:5}
 \end{figure}
@@ -739,7 +739,7 @@ Figure~\ref{fig:6} sets this graph comparison alongside the residual-source and 
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig6_component_attribution.pdf}
+\includegraphics[width=\linewidth]{figures/fig6_component_attribution.png}
 \caption{Controlled component attribution. (a) Graph-propagation isolation; graph-free L2 reaches an AUC-PR of \(0.8078\). (b) Residual-source substitution; the graph-free GDN reaches \(0.6500\). (c) Bus-identity paired drop; the mean difference without minus with node embeddings is \(-0.1219\) (\(p=0.0197\)). The three panels use different experimental protocols and are not combined into a single ranking.}
 \label{fig:6}
 \end{figure}
@@ -800,7 +800,7 @@ Persistence & 0.1267 & \(-0.5233\) & 0.195 \\
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig7_cross_system.pdf}
+\includegraphics[width=\linewidth]{figures/fig7_cross_system.png}
 \caption{Cross-system replication and paired statistical evidence. (a) Single101 AUC-PR; L2 reaches \(0.1612\) against a chance level of \(0.102\). (b) IEEE 57-bus intensity trajectories; at HR15, L2 reaches \(0.5022\), which is \(0.1492\) above L1. (c) Seed-level L2\(-\)L0 bars and L2\(-\)L1 markers after within-seed averaging over five attack intensities. The five-level per-seed mean for L2\(-\)L0 is \(0.0672\pm0.0481\), with positive differences for 9 of 10 seeds. For Single101, all 30 L2\(-\)L1 paired differences are positive; these runs comprise three physical events and ten seeds per event and are correlated rather than independent events.}
 \label{fig:7}
 \end{figure}
@@ -814,7 +814,7 @@ To answer Q3, we use the P-channel node-level residuals from the detection stage
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig8_localization_boundary.pdf}
+\includegraphics[width=\linewidth]{figures/fig8_localization_boundary.png}
 \caption{Localisation boundary from P-channel residuals. (a) Single101 any-hit coverage over three physical events \(\times\) ten seeds. (b) Seed-level complete recovery. (c) Ranks of the 90 true-bus records associated with the 30 correlated event--seed runs. (d) Top-six P-channel mean scores for the three physical events. Any-hit@\(k\) indicates that at least one attacked bus is in the top \(k\), whereas complete recovery requires all attacked buses. Event-level Any-hit@3 is \(1.00\), while complete recovery starts at Top-5; Top-3 complete recovery is \(0/30\).}
 \label{fig:8}
 \end{figure}
@@ -877,7 +877,7 @@ Localisation add-on & 0 & -- & -- & -- \\
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig9_model_complexity_and_runtime.pdf}
+\includegraphics[width=\linewidth]{figures/fig9_model_complexity_and_runtime.png}
 \caption{Model complexity and computational cost of LRTC-GDN. (a) Trainable parameter counts of LRTC-GDN, its GDN-T backbone, and reference architectures. (b) Architecture-level forward time for one five-frame window; dots denote mean latency and vertical ticks denote the 95th percentile. External baselines were randomly initialised, and the comparison is limited to forward computational cost rather than detection performance. (c) LRTC-GDN backbone training time and the combined tail-calibration, evaluation, and localisation time. Each value is obtained from five seed-specific runs, with one run per seed.}
 \label{fig:9}
 \end{figure}
@@ -989,7 +989,7 @@ Candidate reduction (\%) & 97.46 & 95.76 & 91.53 \\
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig11_post_alarm_inspection_budget.pdf}
+\includegraphics[width=\linewidth]{figures/fig11_post_alarm_inspection_budget.png}
 \caption{Post-alarm inspection utility based on P-channel residual ranking. (a) Event-level Any-hit@\(k\) and Complete@\(k\) over 21 physical events, with event-level bootstrap 95\% confidence intervals. (b) Attacked-node recall for the combined, multievent and Single101 subsets, with the analytical random-ranking reference. (c) Candidate-set reduction relative to screening all 118 buses; the reductions at \(k=3\), \(5\) and \(10\) are approximately \(97.5\%\), \(95.8\%\) and \(91.5\%\), respectively. Ten seed runs per physical event were averaged before event-level analysis; the three Single101 physical events are not treated as 30 independent events.}
 \label{fig:inspection}
 \end{figure}
