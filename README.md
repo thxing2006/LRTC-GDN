@@ -39,6 +39,7 @@ selection.
 | `pretrained/` | Ten released seeds for IEEE 118 and IEEE 57, plus seed-1 graph controls used by the efficiency benchmark. |
 | `results/efficiency_20261201/` | Forward cost, backbone training cost, and full tail-evaluation cost. |
 | `results/inspection_value_20261201/` | Post-alarm inspection-budget and candidate-coverage evidence. |
+| `manuscript/` | Current LaTeX source, compiled manuscript, and the figure files used by the paper. |
 
 ## Included datasets
 

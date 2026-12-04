@@ -1,0 +1,1101 @@
+%% 
+%% Copyright 2019-2020 Elsevier Ltd
+%% 
+%% This file is part of the 'CAS Bundle'.
+%% --------------------------------------
+%% 
+%% It may be distributed under the conditions of the LaTeX Project Public
+%% License, either version 1.2 of this license or (at your option) any
+%% later version.  The latest version of this license is in
+%%    http://www.latex-project.org/lppl.txt
+%% and version 1.2 or later is part of all distributions of LaTeX
+%% version 1999/12/01 or later.
+%% 
+%% The list of all files belonging to the 'CAS Bundle' is
+%% given in the file `manifest.txt'.
+%% 
+%% Template article for cas-dc documentclass for 
+%% double column output.
+
+% \documentclass[a4paper,fleqn,longmktitle]{cas-dc}
+%\documentclass[a4paper]{cas-dc}
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{appendix}
+\usepackage{underscore}
+\usepackage{color}
+\usepackage{colortbl}
+\usepackage{threeparttable}
+
+
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{natbib}
+\usepackage{longtable}
+\usepackage{calc}
+\usepackage{float}
+
+\usepackage{multirow}
+\usepackage{array}
+%\usepackage{cite}
+\usepackage{chngpage}
+\usepackage{url}
+\usepackage{makecell}
+\usepackage{ulem}
+\usepackage{tabularx}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\ManuscriptTableStyle}{%
+  \setlength{\tabcolsep}{3.5pt}%
+  \renewcommand{\arraystretch}{1.02}%
+  \setlength{\extrarowheight}{0.2pt}%
+  \setlength{\aboverulesep}{0pt}%
+  \setlength{\belowrulesep}{0.35ex}%
+  \footnotesize}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage[justification=centering]{caption}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+
+\usepackage{nomencl}
+\makenomenclature
+
+\makeatletter
+%\newcommand{\figcaption}{\def\@captype{figure}\caption}
+\newcommand{\tabincell}[2]{\begin{tabular}{@{}#1@{}}#2\end{tabular}}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+\renewenvironment{proof}{\noindent\textbf{Proof.}}{\hfill$\square$}
+\newtheorem{assumption}{Assumption}
+% \newtheorem{algorithm}{Algorithm}
+
+
+\journal{Applied Soft Computing}
+%%%
+
+% Uncomment and use as if needed
+%\newtheorem{theorem}{Theorem}
+%\newtheorem{lemma}[theorem]{Lemma}
+%\newdefinition{rmk}{Remark}
+%\newproof{pf}{Proof}
+%\newproof{pot}{Proof of Theorem \ref{thm}}
+
+\begin{document}
+\begin{sloppypar}
+
+%\captionsetup[figure]{name={Fig.},labelsep=period}
+\captionsetup[table]{name={Table},labelsep=period}
+
+\begin{frontmatter}
+
+\title{A Node-Level Temporal Residual Field Detection and Localisation Method for AC-Consistent Load Redistribution Attacks}
+
+\author{Tianhang Xing, Song Deng}
+
+\begin{abstract}
+Power system dispatch is based on the operational snapshot provided by state estimation. Generation scheduling, reserve allocation and security assessment all rely on this snapshot. An AC-consistent load redistribution attack redistributes load across paired buses and reconstructs the corresponding measurements, so that the modified measurements still satisfy the network equations. The attacked operating point deviates from the normal operating trajectory and bus load distribution. If these measurements are used in dispatch, line loading, voltage margins and reserve requirements may be estimated incorrectly. Existing detection methods still face three challenges: 1) Static consistency checks test only whether each measurement frame is AC-feasible. They cannot determine whether the operating trajectory has shifted. 2) Frame-level aggregation compresses multidimensional residuals into a scalar score, and cross-bus aggregation may also mask local deviations at a few buses. 3) Detection and localisation often depend on different features. An alarm therefore does not directly provide verifiable bus-level evidence. To address these challenges, we propose the local-residual and tail-concentration enhanced graph deviation network (LRTC-GDN), a detection and localisation framework that preserves local residuals and uses tail-concentration scoring. The core contributions of LRTC-GDN are as follows: 1) The graph deviation network (GDN) is used in a graph-free configuration to generate residuals without cross-bus message passing. It retains bus embeddings and node-level temporal prediction and arranges \(V,\theta,P,Q\) residuals into a node-level residual field. 2) The maximum residual amplitude and the top-three residual ratio respectively quantify deviation intensity and spatial concentration across buses. A reference null distribution for the concentration score is derived under a Pareto tail approximation. Model training and threshold calibration use only normal data. Attack labels are not used for either task. After an alarm, the P-channel residuals are used to rank candidate buses for localisation. Experiments on the IEEE 118-bus and IEEE 57-bus systems show that LRTC-GDN outperforms the original GDN under the same training and calibration protocol and with training based only on normal data. On the IEEE 118-bus system, the mean area under the precision-recall curve (AUC-PR) increases from 0.4671 to 0.7279, an absolute gain of 0.2608 and a relative gain of 55.8\%. Consistent gains are also achieved on the IEEE 57-bus system. Frame-level Hit@3 is 0.6119, and event-level Hit@3 and Hit@5 are both 1.0000 across three physical events. These results indicate that training on normal data alone supports the detection of operating-trajectory deviations and provides bus-level localisation evidence. Dispatchers can therefore verify whether measurement frames are consistent with the normal operating trajectory before using them for generation scheduling, reserve allocation and security assessment.
+We share our code and dataset at \url{https://github.com/thxing2006/LRTC-GDN}.
+\end{abstract}
+
+\begin{keyword}
+smart grid\sep load redistribution attack\sep graph deviation network\sep local residual preservation\sep tail concentration\sep attack localisation
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:introduction}
+
+The wide deployment of smart meters, phasor measurement units (PMUs) and wide-area monitoring systems has improved monitoring coverage in smart grids. These devices support state estimation, load forecasting and operational risk analysis, and they improve situational awareness. Dispatch decisions therefore rely increasingly on real-time measurements. Dispatch centres schedule generation, allocate reserves and perform security assessment using the estimated system state \cite{ref1}. Load redistribution attacks redistribute load among buses while keeping the total load approximately unchanged. Such attacks can change bus power injections and branch power flows \cite{ref2}. If the modified measurements are reconstructed from an AC power flow solution, \(V,\theta,P,Q\) will still satisfy the network equations \cite{ref3}, and the measurement noise can retain its original distribution. In this case, the attacked measurements correspond to an AC-feasible operating point, but the resulting operating state and bus load distribution differ from the normal state. If these measurements are used in dispatch, line loading, voltage margins and reserve requirements may be estimated incorrectly. Severe cases may lead to insufficient reserves or incorrect maintenance schedules.
+
+False data injection attacks (FDIAs) and load redistribution attacks have been studied in terms of attack construction and detection. Liu et al. showed, within the state-estimation framework, that attack vectors in the column space of the measurement Jacobian can bypass conventional bad data detection (BDD) \cite{ref4}. Yuan et al. formulated measurement offsets as load redistribution and established a load redistribution attack model. Recent studies have used local network information, parameter-free AC attacks and spatial feasibility regions. Pinceti et al. studied detection and localisation of load redistribution attacks \cite{ref5}. Boyaci et al. used a graph neural network for joint detection and localisation of FDIAs \cite{ref6}. Temporal autoencoders, graph deviation networks, graph attention and graphon representations have also been used to learn temporal dependencies and inter-bus relationships. These methods improve attack modelling and anomaly representation, but three related limitations persist in AC-consistent scenarios: 1) Static consistency checks test only whether a measurement frame corresponds to an AC-feasible state, making it difficult to identify deviations in operational trajectories. 2) Anomaly scores often use frame-level residual aggregation or representations after cross-bus propagation. Local deviations at a few buses are easily masked by normal fluctuations. 3) Existing methods increasingly combine detection and localisation, but localisation often relies on classification outputs or graph representations. The link between an alarm and the residual at the attacked bus remains indirect.
+
+To address these limitations, we propose LRTC-GDN, a GDN-based detection and localisation framework that preserves local residuals and uses tail-concentration scoring. The proposed method first uses a graph-free GDN as the residual backbone. It retains bus embeddings and node-level temporal prediction whilst disabling cross-bus message passing. The \(V,\theta,P,Q\) prediction residuals are then organised into a node-level residual field that preserves the local spatial distribution of load redistribution. The method then combines the maximum residual amplitude with the top-three residual ratio. These scores quantify the intensity of the operating-trajectory deviation and the spatial concentration of residuals across buses, respectively. The two scores are fused and calibrated on a normal validation set. After an alarm, the P-channel residuals are used to rank candidate buses for localisation.
+
+The core contributions of LRTC-GDN are as follows:
+
+\begin{itemize} 
+\item We design an LRTC-GDN architecture with a graph-free GDN as the residual backbone. The architecture retains bus identity and temporal information while restricting cross-bus information aggregation. This design reduces the attenuation of local anomalies caused by frame-level aggregation and graph propagation.
+
+\item We propose a scoring and calibration method that combines residual amplitude and tail concentration for node-level residual fields. Alarm thresholds are determined using only normal data. The method enables both frame-level detection and bus localisation, using a Pareto tail approximation to provide a statistical basis for concentration scoring.
+
+\item We evaluate the proposed method on the IEEE 118-bus and IEEE 57-bus systems under multiple attack intensities, event scenarios, graph configurations and localisation tasks. Under identical data splits and with training and calibration based only on normal data, LRTC-GDN improves the mean AUC-PR on the IEEE 118-bus system from 0.4671 for the original GDN to 0.7279. This corresponds to an absolute gain of 0.2608 and a relative gain of 55.8\%. Consistent gains are also observed on the IEEE 57-bus system.
+\end{itemize}
+
+The paper is organised as follows. Section~\ref{sec:related} reviews related work on load redistribution attack detection and anomaly detection. Section~\ref{sec:problem} presents the AC system, attack model and limitations of static detection. Section~\ref{sec:method} describes LRTC-GDN and its detection, calibration and localisation procedures. Section~\ref{sec:experiments} reports the experimental protocol and results. Section~\ref{sec:conclusions} concludes the paper and discusses the limitations.
+
+\section{Related Work}
+\label{sec:related}
+
+This section reviews recent work on load redistribution and false data injection attack detection, state estimation and bad data detection, time-series forecasting and graph neural network anomaly detection, as well as reconstruction error and tail statistics. It then identifies the main limitations of existing methods in AC-consistent load redistribution scenarios.
+
+\subsection{Load Redistribution Attacks and False Data Injection Detection}
+
+Load redistribution attacks are a form of attack with clear physical significance that has evolved within the framework of false data injection. Liu et al. showed that attack vectors in the column space of the measurement Jacobian can bypass conventional BDD. Yuan et al. formulated measurement offsets as load redistribution between buses, which keeps the total load approximately constant. Subsequent studies have relaxed the full-network information requirement by considering limited measurements, local topology and AC power flow constraints. Recent work has emphasised practical feasibility and stealth. Verma and Chakraborty proposed high-impact local load redistribution attacks that do not require confidential network information \cite{ref7}. Yang et al. used canonical polyadic decomposition to construct parameter-free attacks against AC state estimation \cite{ref8}. Mukherjee studied attacks that rely only on minimal network information \cite{ref9}. Deng et al. and ElSayed et al. detected covert attacks by learning load patterns \cite{ref10} and by using spatial feasibility regions \cite{ref11}, respectively. These studies show that attackers can construct AC-feasible load redistribution attacks with significant local impact under limited information.
+
+Existing studies focus mainly on attack feasibility and the magnitude of state shifts \cite{ref12}, whereas detection still relies on frame-level measurements or global residuals \cite{ref13}. An AC-consistent load redistribution attack keeps the total load approximately constant, and the attacked measurements still satisfy the network equations \cite{ref14}. Static residuals therefore cannot distinguish normal from attacked frames. The remaining evidence consists of the temporal deviation of the operating trajectory caused by bus load redistribution and its distribution across measurement channels. Translating the attack mechanism into node-level residual representations is precisely the step missing from existing detection methods.
+
+\subsection{State Estimation and Bad Data Detection}
+
+Recent studies on state estimation and bad data detection follow two main directions: robust estimator design and adjustment of the measurement configuration. Ascari and Costa introduced multi-sensor fusion into hybrid state estimation to improve reliability in the presence of corrupted measurements. Liu et al. combined meter coding with moving-target defence \cite{ref15}. Xu et al. developed robust and event-triggered data-physics moving-target defence schemes \cite{ref16,ref17}. Chen et al. studied moving-target defence against adversarial FDIAs \cite{ref18}. These methods still rely on weighted least-squares state estimation and residual statistical tests. The chi-squared test uses total residual energy, whereas the maximum normalised residual test uses individual measurement deviations. When an attack vector lies in the null space of the projection matrix, the estimation residual contains only measurement noise, and normal and attacked frames are statistically indistinguishable.
+
+Existing criteria also depend on whether a single measurement frame deviates from an AC-feasible operating point. AC-consistent load redistribution creates another AC-feasible operating point, and the estimation residual reflects only measurement noise. Moving-target defences change the measurement or scheduling configuration and reduce the information available to the attacker. Their detection criteria, however, remain tied to the conditions under which the attack is constructed. State estimation and BDD therefore provide an AC consistency check and define its failure boundary. They can confirm whether a frame is AC-feasible, whilst whether an AC-feasible operating point remains consistent with the normal operating trajectory requires temporal detection.
+
+\subsection{Temporal Prediction and Graph Neural Network Anomaly Detection}
+
+Methods for temporal and graph-based anomaly detection have developed along two related lines: temporal modelling and inter-bus relationship learning. LSTM autoencoders \cite{ref19}, USAD \cite{ref20} and TranAD \cite{ref21} learn normal sequences through reconstruction, adversarial training and attention. The GDN \cite{ref22}, graph attention and graph sampling \cite{ref23,ref24} incorporate inter-bus relationships into temporal prediction. Recent studies have applied DAMGAT \cite{ref25}, graphon neural networks \cite{ref26}, spectral graph networks \cite{ref27}, Hodge graph networks \cite{ref28} and frequency-enhanced spatiotemporal networks to FDIA detection and bus-level representation. Adversarial training, uncertainty modelling, out-of-distribution detection and latent-space clustering have also been used for dynamic and previously unseen attacks. Boyaci et al., Xi et al. and Xia et al. used graph-model outputs for joint detection and localisation. Hu et al. used a physics-guided dynamic graph attention network for joint FDIA detection and bus localisation.
+
+Most existing detection criteria still rely on frame-level aggregation or representations learned through graph propagation \cite{ref29,ref30,ref31,ref32,ref33}. AC-consistent load redistribution creates local deviations through load redistribution at a few buses. These deviations propagate along power flows into neighbouring measurements. Graph message passing mixes local deviations with normal common-mode fluctuations, and frame-level aggregation further compresses node-level evidence. Even when a model produces per-bus outputs, there remains a lack of direct correspondence between classification heads or graph representations and bus residuals \cite{ref34,ref35}. Residual representations therefore need to preserve bus identity and temporal information while limiting cross-bus propagation.
+
+\subsection{Reconstruction Error and Tail Statistics}
+
+Reconstruction error statistics are widely used to construct anomaly scores. Reconstruction-based and prediction-based methods usually compress multidimensional residuals into frame-level scores using the \(\ell_2\)-norm, maximum residual, quantile or reconstruction probability. Graph networks, attention mechanisms and uncertainty modelling have improved spatiotemporal anomaly representation. In most models, however, alarms are still generated by global aggregation of node-level residuals. Tail statistics provide complementary tools. The Hill estimator estimates the tail index from the largest order statistics \cite{ref36}. The R\'enyi representation expresses order statistics as sums of independent exponential variables \cite{ref37}. These tools can model extreme residuals and their relative magnitudes.
+
+Existing scoring methods focus on anomaly magnitude. They do not account for the spatial distribution of residuals across buses or their spatial concentration. Under AC-consistent load redistribution, only a few buses experience load changes. Global summation or averaging dilutes these local deviations. The maximum residual alone does not distinguish a local deviation from simultaneous increases at several buses. Tail statistics are mainly used for univariate extremes or global threshold calibration. They are not connected to bus localisation. An anomaly criterion should therefore account for both deviation magnitude and spatial concentration across buses, and retain the residuals of individual buses for localisation.
+
+\subsection{Summary of Related Work}
+
+Existing studies cover four main areas: load redistribution and false data injection detection, state estimation and bad data detection, time-series and graph neural network anomaly detection, and reconstruction error and tail statistics. Attack studies emphasise feasibility and operating-state changes. Static detectors test AC consistency of each frame. Temporal and graph models learn normal operating patterns. Reconstruction and tail statistics support anomaly scoring and extreme-value modelling. These studies establish a basis for attack modelling and anomaly detection. They do not yet jointly address trajectory deviation after an AC-feasible operating point shifts, local deviations at a few buses, and bus-level localisation evidence.
+
+To address this gap, we consider the case in which an AC-consistent load redistribution attack keeps the attacked measurements consistent with the AC power flow equations while static residuals remain normal. We propose the LRTC-GDN detection and localisation framework. Firstly, a graph-free GDN serves as the residual backbone. It preserves bus identity and node-level temporal prediction while disabling cross-bus message passing. The graph-free configuration prevents local load redistribution effects from being smoothed by graph propagation, and the prediction residuals from \(V,\theta,P,Q\) are arranged into a node-level residual field. Secondly, the maximum residual amplitude and the ratio of the top three residuals measure the deviation of the operating trajectory and its spatial concentration across buses. Under a Pareto tail approximation, a reference null distribution is established for the concentration score. Score fusion and threshold calibration use a normal validation set. Thirdly, after an alarm, P-channel residuals are used to rank candidate buses for localisation. Detection and localisation therefore share the same node-level residual field.
+
+Figure~\ref{fig:3} summarises how these requirements are addressed in this work. It traces the complete procedure from AC-consistent attack construction to frame-level alarming and post-alarm bus ranking, linking the limitations identified above to the method developed in the subsequent sections.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_flowchart.png}
+\caption{End-to-end workflow for detecting and localising AC-consistent load redistribution attacks. Left: paired load redistribution and AC power-flow recalculation retain feasibility. Centre: graph-free temporal prediction, robust standardisation and residual autoencoding construct the node-level residual field. Right: dual scoring, normal-validation fusion and thresholding produce frame alarms and P-channel candidate buses.}
+\label{fig:3}
+\end{figure}
+
+\section{Problem Statement}
+\label{sec:problem}
+
+This section explains why AC-consistent load redistribution attacks bypass static BDD and what detectable information remains after the bypass. We define the system, measurement and attack models. We then derive the failure condition of static residuals under a linearised projection. This yields two representations that remain usable: the temporal deviation of the operating trajectory and the spatial distribution of load and power-flow changes across buses.
+
+\subsection{System and Measurement Models}
+\label{subsec:models}
+
+We consider an AC transmission network with \(N\) buses. The state vector is \(\mathbf{s}=(V,\theta)\), where \(V_i\) and \(\theta_i\) denote the voltage magnitude and phase angle at bus \(i\). The active and reactive power injections at bus \(i\) satisfy the AC power flow equations:
+
+\begin{equation}
+P_{i} = V_{i}\sum_{j \in \mathcal{N}(i)}V_{j}\left( G_{ij}\cos\theta_{ij} + B_{ij}\sin\theta_{ij} \right)
+\label{eq:active_power}
+\end{equation}
+
+\begin{equation}
+Q_{i} = V_{i}\sum_{j \in \mathcal{N}(i)}V_{j}\left( G_{ij}\sin\theta_{ij} - B_{ij}\cos\theta_{ij} \right)
+\label{eq:reactive_power}
+\end{equation}
+
+where \(G_{ij}\) and \(B_{ij}\) are elements of the bus admittance matrix, \(\theta_{ij}=\theta_i-\theta_j\), and \(\mathcal{N}(i)\) denotes the set of buses connected to bus \(i\). To compare measurements across channels, the measurement vector at frame \(t\) is written as \(\mathbf{z}_t=(V_t,\theta_t,P_t,Q_t)\), and
+
+\begin{equation}
+\mathbf{z}_t = \mathbf{h}(\mathbf{s}_t) + \boldsymbol{\eta}_t
+\label{eq:nonlinear_measurement}
+\end{equation}
+
+where \(\mathbf{h}(\cdot)\) maps the system state to measurements, and \(\boldsymbol{\eta}_t\) is zero-mean measurement noise. To preserve the existing dispatch workflow, we apply weighted least-squares state estimation:
+
+\begin{equation}
+\widehat{\mathbf{s}}_t = \arg\min_{\mathbf{s}_t}\left\lbrack \mathbf{z}_t - \mathbf{h}(\mathbf{s}_t) \right\rbrack^{T}\mathbf{W}\left\lbrack \mathbf{z}_t - \mathbf{h}(\mathbf{s}_t) \right\rbrack
+\label{eq:wls_estimate}
+\end{equation}
+
+where \(\mathbf{W}\) is the measurement weight matrix. The estimation residual is \(\mathbf{r}_t=\mathbf{z}_t-\mathbf{h}(\widehat{\mathbf{s}}_t)\), from which the chi-squared and maximum normalised residual statistics are constructed. Subsequent detection and localisation use this estimator without altering the existing state-estimation procedure.
+
+\subsection{Load Redistribution Attack Consistent with AC Power Flow}
+\label{subsec:attack_model}
+
+To construct an AC-consistent load redistribution attack, let \(\mathbf{d}_t\) denote the normal load vector at frame \(t\), and let \(\mathbf{d}'_t=\mathbf{d}_t+\Delta\mathbf{d}_t\) denote the attacked load vector. The attack changes the load distribution only within a bus set \(\mathcal{S}\) and keeps the total load constant:
+
+\begin{equation}
+\operatorname{supp}\left(\Delta\mathbf{d}_{t}\right) \subseteq \mathcal{S},\qquad \mathbf{1}^{T}\Delta\mathbf{d}_{t} = 0
+\label{eq:attack_support}
+\end{equation}
+
+For a given \(\mathbf{d}'_t\), the attacked measurements are generated by solving the AC power flow equations rather than by constructing them directly:
+
+\begin{equation}
+\mathbf{F}\left(\mathbf{s}'_t,\mathbf{d}'_t\right) = \mathbf{0}
+\label{eq:ac_balance}
+\end{equation}
+
+The resulting AC-feasible operating point \(\mathbf{s}'_t\) is then used to generate the attacked measurements:
+
+\begin{equation}
+\mathbf{z}'_t = \mathbf{h}\left(\mathbf{s}'_t\right) + \boldsymbol{\eta}'_t
+\label{eq:attacked_measurement}
+\end{equation}
+
+Since \(\boldsymbol{\eta}'_t\) follows the same distribution as normal measurement noise, the state attack vector \(\mathbf{a}_t=\mathbf{s}'_t-\mathbf{s}_t\) represents a transition between two AC-feasible operating points. All frames before and after the transition are AC-feasible. Consistency with the single-frame AC power flow equations is insufficient to identify the anomaly.
+
+\subsection{Failure Boundaries of Static BDD}
+\label{subsec:static_bdd}
+
+To explain the failure of static BDD, we use the linearised measurement model \(\mathbf{z}=\mathbf{H}\mathbf{s}+\boldsymbol{\eta}\) and examine the weighted least-squares residual projection:
+
+\begin{equation}
+\mathbf{r} = (\mathbf{I} - \Pi)\mathbf{z},\quad\quad\Pi = \mathbf{H}\left( \mathbf{H}^{T}\mathbf{WH} \right)^{- 1}\mathbf{H}^{T}\mathbf{W}
+\label{eq:bdd_residual}
+\end{equation}
+
+where \(\Pi\) is the weighted projection matrix and \((\mathbf{I}-\Pi)\mathbf{H}=\mathbf{0}\). If the attack satisfies \(\mathbf{a}=\mathbf{H}\mathbf{c}\) with \(\mathbf{c}=\Delta\mathbf{s}\), substitution into the residual expression yields
+
+\begin{equation}
+\mathbf{r}_{a} = (\mathbf{I} - \Pi)(\mathbf{z} + \mathbf{a}) = (\mathbf{I} - \Pi)\mathbf{z} + (\mathbf{I} - \Pi)\mathbf{H}\mathbf{c} = \mathbf{r}
+\label{eq:attack_residual}
+\end{equation}
+
+As the residuals before and after the attack follow the same noise distribution, static BDD cannot distinguish normal and attacked frames. To verify AC consistency, the bus power injections in the IEEE 118-bus test frames were recalculated for each frame and bus from \(V_{i,t}\), \(\theta_{i,t}\) and \(Y_{\mathrm{bus}}\); \(\Delta P_{i,t}=\left|P_{i,t}-P_{i,t}^{\mathrm{AC}}\right|\) and \(\Delta Q_{i,t}=\left|Q_{i,t}-Q_{i,t}^{\mathrm{AC}}\right|\) were then computed. For Bus 7 under HR10, the active-power measurement in normal frame 652 was 28.000000 MW, the recalculated value was 27.999999900454 MW, and the residual was \(9.955 \times 10^{-8}\) MW; the maximum active-power residual in attacked frame 462 was also \(9.955 \times 10^{-8}\) MW. The maximum reactive-power residual for both frame classes was \(5.886 \times 10^{-7}\) MVAr, indicating that both remain on the AC power flow manifold. Using the measurement-noise model, the BDD statistic \(J_t\) had means of 236.13 and 237.94 for normal and attacked frames, respectively; both are consistent with the expected value of 236 for the \(\chi_{236}^{2}\) distribution.
+
+Thus, BDD remains a necessary AC consistency check, but it cannot determine whether the current AC-feasible state follows the normal trajectory. Detection must therefore use temporal deviation of the operating trajectory and the spatial distribution of residuals across buses.
+
+Figure~\ref{fig:1} summarises this failure boundary and the information retained for temporal detection.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_threat_and_failure.pdf}
+\caption{Failure mechanism of static BDD under AC-consistent load redistribution. (a) Two-hop neighbourhood around the attacked buses; coral circles mark attacked buses and light-blue circles mark normal neighbours. (b) Static WLS statistic \(J_t\) for normal and attacked frames, with the \(\chi^{2}_{236}\) reference; the inset magnifies the distribution peak. (c) Nine-frame smoothed L0, L1 and L2 temporal scores for HR10 seed 1, with the shaded interval marking the attack period.}
+\label{fig:1}
+\end{figure}
+
+\subsection{Detection and Localisation Tasks}
+\label{subsec:tasks}
+
+To formulate the detection and localisation tasks, let \(\mathbf{Z}_t=\{\mathbf{z}_{t-L_h+1},\ldots,\mathbf{z}_t\}\) denote a measurement window containing the most recent \(L_h\) frames. The detector outputs an anomaly score \(s_t\) for frame \(t\). After an alarm, it returns a ranked candidate bus set \(\widehat{\mathcal{S}}_t\). Evaluation uses three levels: 1) Frame-level metrics evaluate alarm ranking. 2) Event-level metrics evaluate sustained detection within an alarm window. 3) Bus localisation uses Hit@k, defined as the fraction of cases in which the top \(k\) candidates include at least one attacked bus. Training and calibration use only the normal measurement set \(\mathcal{D}_0\). Attack labels are used only for evaluation and for training the supervised reference methods. Detection and localisation share the same node-level residual field.
+
+\section{LRTC-GDN}
+\label{sec:method}
+
+\subsection{Overall Framework}
+\label{subsec:framework}
+
+Static BDD cannot determine whether an AC-feasible state remains on a normal trajectory. Figure~\ref{fig:2} shows the proposed LRTC-GDN framework, which comprises three stages: First, a graph-free GDN learns the temporal dependence of each bus and produces prediction residuals for \(V,\theta,P,Q\). A residual autoencoder suppresses normal common-mode components and forms the node-level residual field. Second, amplitude and concentration scores are calculated from the residual field. Channel fusion and statistical calibration are performed using a normal validation set. Third, the same forward pass processes new measurements online. After an alarm, P-channel residuals are used to generate candidate buses for localisation.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_framework.pdf}
+\caption{Overall LRTC-GDN framework. Stage 1 constructs the node-level residual field from multichannel windows using a graph-free node predictor and channel-wise residual autoencoders. Stage 2 forms amplitude and top-three concentration scores, fuses them with normal-validation weights and calibrates the tail threshold. Stage 3 performs online alarming and P-channel candidate ranking. The lower panel traces normal training and validation parameters.}
+\label{fig:2}
+\end{figure}
+
+Attack labels are excluded from the main method, and the predictor and residual autoencoder are trained only on the normal training set. Normalisation parameters, channel weights, tail indices and alarm thresholds are determined from the normal validation set. Algorithm~\ref{alg:offline} summarises training and calibration for Stages 1 and 2. Algorithm~\ref{alg:online} summarises detection and localisation in Stage 3.
+
+\subsection{Stage 1: Node-Level Residual Field Construction}
+\label{subsec:stage1}
+
+\subsubsection{Graph-Free GDN for Preserving Local Deviations}
+\label{subsubsec:graph_free_gdn}
+
+To model the temporal behaviour of each bus independently, let \(z_{t,n,c}\) denote the measurement for frame \(t\) at bus \(n\) in channel \(c\), and let \(\mathbf{z}_{t-L_h+1:t,n}\) denote the historical window of the last \(L_h\) frames at bus \(n\). We learn an independent bus embedding \(\mathbf{g}_n\) and a prediction head \(f_{\psi_n}\) for each bus. The prediction head maps the bus history to the four-channel measurement at the next frame:
+
+\begin{equation}
+\widehat{\mathbf{z}}_{t,n} = f_{\psi_n}\left(\mathbf{z}_{t-L_h+1:t,n};\Theta,\mathbf{g}_n\right)
+\label{eq:prediction}
+\end{equation}
+
+where \(\Theta\) denotes the global network parameters. Eq.~\eqref{eq:prediction} is evaluated along the time axis of each bus without cross-bus message passing. Bus identity and recent operating trajectories are therefore retained, and the per-bus prediction head produces a four-channel output. The prediction error is converted into a non-negative residual by taking the absolute difference between the measured and predicted values:
+
+\begin{equation}
+\varepsilon_{t,n,c} = \left|z_{t,n,c} - \widehat{z}_{t,n,c}\right|
+\label{eq:residual}
+\end{equation}
+
+We minimise the mean squared prediction error on the normal training set \(\mathcal{D}_0\):
+
+\begin{equation}
+\mathcal{L}_{\mathrm{pred}}\left(\Theta,\{\psi_n\}\right) = \frac{1}{|\mathcal{D}_{0}|NC}\sum_{t \in \mathcal{D}_{0}}\sum_{n = 1}^{N}\sum_{c = 1}^{C}\left(z_{t,n,c} - \widehat{z}_{t,n,c}\right)^{2}
+\label{eq:prediction_loss}
+\end{equation}
+
+Attack labels are not included in the training objective. The network does not directly output a frame-level anomaly score. Cross-bus propagation is disabled so that local load changes are not smoothed by aggregation over neighbouring buses during prediction. This preserves the relative ordering of node-level residuals required for the subsequent scoring step.
+
+The graph-free GDN preserves bus identity and models nonlinear temporal behaviour at each bus. Its prediction errors are subsequently assembled into the node-level residual field. To test whether the detection gain depends on this predictor, Section~\ref{subsubsec:ablation} keeps the scoring protocol unchanged and replaces only the residual source. This comparison examines the effect of the residual source.
+
+\subsubsection{Robust Standardisation and Four-Channel Residual Fields}
+\label{subsubsec:standardisation}
+
+To account for differences in scale and variability among \(V,\theta,P,Q\), each channel is standardised using the median \(\mathrm{med}(\varepsilon_c)\) and interquartile range \(\mathrm{IQR}(\varepsilon_c)\) of the normal training set:
+
+\begin{equation}
+{\widetilde{\varepsilon}}_{t,n,c} = \frac{\varepsilon_{t,n,c} - \mathrm{med}(\varepsilon_{c})}{\mathrm{IQR}(\varepsilon_{c}) + \delta}
+\label{eq:robust_standardisation}
+\end{equation}
+
+where \(\delta\) is a small constant that prevents division by zero. To suppress common-mode fluctuations under normal operating conditions, the residual \(\widetilde{\varepsilon}_{t}^{c}\) is normalised by the number of buses. A residual autoencoder with an eight-dimensional bottleneck, \(A_{\varphi_c}\), is then trained on normal data with the objective
+
+\begin{equation}
+\mathcal{L}_{c}(\varphi_{c}) = \frac{1}{|\mathcal{D}_{0}|}\sum_{t \in \mathcal{D}_{0}}\left\lVert{\widetilde{\mathbf{\varepsilon}}}_{t}^{c} - A_{\varphi_{c}}\left( {\widetilde{\mathbf{\varepsilon}}}_{t}^{c} \right) \right\rVert_{2}^{2} + \lambda \left\lVert \varphi_{c} \right\rVert_{2}^{2}
+\label{eq:autoencoder_loss}
+\end{equation}
+
+The autoencoder is trained only on normal data; it therefore reconstructs periodic and system-wide common-mode components. The node-level residual field is computed as the absolute reconstruction error:
+
+\begin{equation}
+e_{t,n,c} = \left| {\widetilde{\varepsilon}}_{t,n,c} - \left\lbrack A_{\varphi_{c}}\left( {\widetilde{\mathbf{\varepsilon}}}_{t}^{c} \right) \right\rbrack_{n} \right|
+\label{eq:residual_field}
+\end{equation}
+
+Eq.~\eqref{eq:residual_field} preserves the full bus dimension. The four-channel residuals are therefore arranged by bus index to form the node-level residual field. The P-channel is used for localisation, whilst all four channels contribute to frame-level detection.
+
+\subsection{Stage 2: Detection Scoring and Statistical Calibration}
+\label{subsec:stage2}
+
+To transform the node-level residual field into frame-level evidence for alarm generation, Stage 2 defines single-frame amplitude and concentration scores. It fuses the channel scores and uses normal data to establish the statistical basis for the concentration score and alarm thresholds.
+
+\subsubsection{Dual Scoring and Normal-Data Fusion}
+\label{subsubsec:scoring}
+
+For channel \(c\), let \(\mathbf{e}_t^c=(e_{t,1,c},\ldots,e_{t,N,c})\) denote the node-level residual field. The maximum residual amplitude is defined as
+
+\begin{equation}
+M_{t}^{c} = \max_{1 \leq n \leq N}e_{t,n,c}
+\label{eq:amplitude_score}
+\end{equation}
+
+\(M_t^c\) describes the maximum residual in a frame. However, it cannot distinguish a local anomaly from normal common-mode fluctuations in which several bus residuals increase simultaneously. To analyse the residual distribution across buses, the node-level residuals of channel \(c\) are sorted in descending order as \(T_1^c\geq T_2^c\geq\cdots\geq T_N^c\). The top-three residual ratio is defined as
+
+\begin{equation}
+\tau_{t}^{c} = \frac{T_{1}^{c}}{T_{k}^{c}},\quad\quad k = 3
+\label{eq:concentration_score}
+\end{equation}
+
+When \(\tau_t^c\) is close to 1, the top residuals are similar and the leading residuals do not indicate a dominant local deviation. An increase in \(\tau_t^c\) indicates that the maximum residual is clearly separated from the third-largest residual. The score uses only the residual ranking, not the absolute amplitude.
+
+To prevent noisy channels from dominating the fusion score, the standard deviation \(\sigma_c\) of the amplitude score is calculated for each channel using the normal validation set. Channel weights are then set as the reciprocal of the standard deviation:
+
+\begin{equation}
+w_{c} = \frac{1/\sigma_{c}}{\sum_{c' = 1}^{4}1/\sigma_{c'}}
+\label{eq:channel_weights}
+\end{equation}
+
+Stable channels therefore receive higher weights, and highly fluctuating channels receive lower weights. The two scores are combined into a frame-level score
+
+\begin{equation}
+s_{t} = \sum_{c = 1}^{4}w_{c}\left\lbrack (1 - \beta_{\mathrm{mix}}){\widetilde{M}}_{t}^{c} + \beta_{\mathrm{mix}}{\widetilde{\tau}}_{t}^{c} \right\rbrack
+\label{eq:fusion_score}
+\end{equation}
+
+\(M_t^c\) and \(\tau_t^c\) are standardised using statistics from the normal validation set. We set \(\beta_{\mathrm{mix}}=0.5\) so that amplitude and concentration have equal nominal weight by default. The amplitude branch measures the strength of the deviation. The concentration branch measures whether the deviation is concentrated at a few buses. All normalisation parameters and channel weights are obtained from the normal validation data.
+
+\subsubsection{Statistical Properties and Calibration of the Concentration Score}
+\label{subsubsec:tail_calibration}
+
+This section examines the scale invariance of \(\tau\) and the calibration of its tail under normal conditions. It presents the scale-invariance proposition, the tail assumptions, the order-statistic representation and the finite-order null distribution of the top-three residual ratio.
+
+\begin{proposition}[Scale invariance]
+\label{prop:scale_invariance}
+Let \(\mathbf{e}=(e_1,\ldots,e_N)\) denote the node-level residuals for a given channel, and let \(T_1\geq\cdots\geq T_N\) denote their descending order statistics. For any scaling constant \(\kappa>0\),
+
+\begin{equation}
+\tau(\kappa\mathbf{e}) = \tau(\mathbf{e}),\qquad M(\kappa\mathbf{e}) = \kappa M(\mathbf{e})
+\label{eq:scale_invariance}
+\end{equation}
+
+where \(\tau\) is the ratio of the top three residuals and \(M\) is the maximum residual amplitude.
+\end{proposition}
+
+\begin{proof}
+Since \(\kappa>0\), \(\kappa\mathbf{e}\) has the same descending order as \(\mathbf{e}\), so the \(j\)-th order statistic of \(\kappa\mathbf{e}\) is \(\kappa T_j\). Substituting the definition of \(\tau\) cancels the \(\kappa\) terms in the numerator and denominator, whilst \(\max_n \kappa e_n=\kappa\max_n e_n\).
+\end{proof}
+
+Proposition~\ref{prop:scale_invariance} shows that common multiplicative scaling changes only the deviation magnitude, not the spatial concentration across buses. Detection and localisation depend on residual ordering. A change in load scale therefore increases \(M\) without changing \(\tau\). \(M\) must still be calibrated using the normal validation set for the current system.
+
+The null distribution of \(\tau\) depends on the upper-tail structure of the residuals. Let \(R\) denote the node-level residual for a given channel at any bus under normal conditions.
+
+\begin{assumption}[Regularly varying tail]
+\label{ass:regular_variation}
+There exist a threshold \(u_0>0\) and a tail index \(\alpha_{\mathrm{tail}}>0\) such that the conditional tail probability of \(R\) above \(u_0\) satisfies
+
+\begin{subequations}
+\label{eq:tail_models}
+\begin{align}
+P\left(R > t \mid R > u_{0}\right) &= \left(\frac{t}{u_{0}}\right)^{-\alpha_{\mathrm{tail}}}\ell(t),\qquad t \geq u_{0},
+\label{eq:regular_variation}\\
+P\left(R > t \mid R > u_{0}\right) &\approx \left(\frac{t}{u_{0}}\right)^{-\alpha_{\mathrm{tail}}},\qquad t \geq u_{0},
+\label{eq:pareto_tail}
+\end{align}
+\end{subequations}
+
+where \(\ell(t)\) is a slowly varying function; for any \(\lambda>0\), \(\lim_{t\to\infty}\ell(\lambda t)/\ell(t)=1\).
+\end{assumption}
+
+\begin{assumption}[Asymptotic independence of tails]
+\label{ass:tail_independence}
+Under normal conditions, the upper tails of node-level residuals that exceed \(u_0\) at different buses are asymptotically independent. The joint tail probability can therefore be decomposed into a product.
+\end{assumption}
+
+Eq.~\eqref{eq:regular_variation} is the regularly varying tail condition in extreme-value theory. In practice, the approximation only needs to hold above \(u_0\). When \(\ell(t)=1\), the conditional tail distribution is exactly a Pareto distribution with parameter \(\alpha_{\mathrm{tail}}\). In general, \(\ell(t)\) allows a log-normal correction under finite-sample conditions, whilst \(\alpha_{\mathrm{tail}}\) controls tail heaviness. The subsequent derivation uses the Pareto special case in Eq.~\eqref{eq:pareto_tail} as the working model.
+
+The approximation quality is checked by a goodness-of-fit test on the normal validation set.
+
+Under Assumptions~\ref{ass:regular_variation} and~\ref{ass:tail_independence}, the \(m\) largest residuals above \(u=T_{m+1}\) form the conditional Pareto sample. The conditional tail density is \(f(T_j\mid T_j>u)=\alpha_{\mathrm{tail}}T_j^{-\alpha_{\mathrm{tail}}-1}u^{\alpha_{\mathrm{tail}}}\), and the log-likelihood is
+
+\begin{equation}
+l_{m}(\alpha) = m\ln\alpha + \alpha m\ln u - (\alpha + 1)\sum_{j = 1}^{m}\ln T_{j}\quad\quad u = T_{m + 1}
+\label{eq:hill_loglikelihood}
+\end{equation}
+
+Differentiating with respect to \(\alpha\) and examining the second derivative gives
+
+\begin{equation}
+\begin{aligned}
+\frac{dl_{m}}{d\alpha} & = \frac{m}{\alpha} - \sum_{j = 1}^{m}\ln(T_{j}/u) \\
+\frac{d^{2}l_{m}}{d\alpha^{2}} & = - \frac{m}{\alpha^{2}} < 0 \Rightarrow {\widehat{\alpha}}_{\mathrm{tail}} = \frac{m}{\sum_{j = 1}^{m}\ln(T_{j}/T_{m + 1})}
+\end{aligned}
+\label{eq:hill_estimator}
+\end{equation}
+
+The second derivative is negative for \(\alpha>0\), so the log-likelihood is strictly concave and the stationary point is the unique maximum. The Hill estimator provides this estimate. The value of \(m\) is predetermined from the normal validation set, and the estimate for the IEEE 118-bus system is approximately 2.6905. This step uses only normal residuals.
+
+To convert the tail probability into a standard exponential variable, we define \(Y=\alpha_{\mathrm{tail}}\ln(R/u_0)\). From Eq.~\eqref{eq:pareto_tail}, the conditional tail probability of \(Y\) is
+
+\begin{equation}
+\begin{aligned}
+P(Y > y)
+&= P\left(R > u_{0}\exp\left(y/\alpha_{\mathrm{tail}}\right) \mid R > u_{0}\right) \\
+&= \exp(-y), \qquad Y = \alpha_{\mathrm{tail}}\ln(R/u_{0})
+\end{aligned}
+\label{eq:exponential_transform}
+\end{equation}
+
+That is, \(Y\) in the tail approximately follows an exponential distribution with parameter 1. Let \(K\) denote the number of independent residual samples satisfying the tail condition, whose descending order statistics are \(Y_{(1)}\geq\cdots\geq Y_{(K)}\).
+
+\begin{theorem}[Interval representation of exponential sample order statistics]
+\label{thm:interval_representation}
+Let \(W_1,\ldots,W_K\) be independent and identically distributed according to \(\mathrm{Exp}(1)\), where \(W_{(1)}\leq\cdots\leq W_{(K)}\) are their ascending order statistics, and let \(W_0=0\). Define the intervals \(S_j=(K-j+1)[W_{(j)}-W_{(j-1)}]\), \(j=1,\ldots,K\). Then \(S_1,\ldots,S_K\) are independent and identically distributed according to \(\mathrm{Exp}(1)\).
+\end{theorem}
+
+\begin{proof}
+The ascending order statistics of independent exponential samples have the joint density \(K!\cdot\exp(-\sum_{i=1}^{K}W_{(i)})\) on \(0\leq W_{(1)}\leq\cdots\leq W_{(K)}\). Consider the linear transformation from \(W\) to \(S\), with inverse \(W_{(j)}=\sum_{i=1}^{j}S_i/(K-i+1)\). Therefore, \(\sum_{i=1}^{K}W_{(i)}=\sum_{j=1}^{K}S_j\), and the transformation matrix is lower triangular with positive diagonal elements and a non-zero constant Jacobian. Substitution decomposes the joint density into the product \(\prod_{j=1}^{K}\exp(-S_j)\). Hence, the \(S_j\) are mutually independent and each follows an \(\mathrm{Exp}(1)\) distribution.
+\end{proof}
+
+\begin{corollary}[R\'enyi representation]
+\label{cor:renyi}
+Under the notation of Theorem~\ref{thm:interval_representation}, let \(Z_j=S_{K-j+1}\). Then \(Z_1,\ldots,Z_K\) are independent and identically distributed according to \(\mathrm{Exp}(1)\), and the descending order statistics can be expressed as
+
+\begin{equation}
+Y_{(j)} = \sum_{i = j}^{K}\frac{Z_{i}}{i}\quad\quad Z_{i} \sim \mathrm{i.i.d.}\mspace{6mu}\mathrm{Exp}(1)
+\label{eq:renyi}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:interval_representation}, \(S\) has the same distribution as \((S_{(K)},\ldots,S_{(1)})\), so the \(Z_j\) are independent and identically distributed \(\mathrm{Exp}(1)\). Rewriting the ascending-order expression \(W_{(j)}=\sum_{i=1}^{j}S_i/(K-i+1)\) in descending order and replacing \(i\) with \(K-i+1\) yields Eq.~\eqref{eq:renyi}.
+\end{proof}
+
+Taking the difference in Eq.~\eqref{eq:renyi}, the interval between adjacent descending order statistics is
+
+\begin{equation}
+Y_{(j)} - Y_{(j + 1)} = \frac{Z_{j}}{j}
+\label{eq:adjacent_interval}
+\end{equation}
+
+These intervals are mutually independent. Furthermore, since \(Y_j=\alpha_{\mathrm{tail}}\ln T_j+\) a constant, summing Eq.~\eqref{eq:adjacent_interval} from \(j=1\) to \(j=k-1\) cancels the constant and gives
+
+\begin{equation}
+\alpha_{\mathrm{tail}}\ln(T_{1}/T_{k}) = \sum_{j = 1}^{k - 1}\frac{Z_{j}}{j}
+\label{eq:log_ratio}
+\end{equation}
+
+\begin{theorem}[Finite-order null distribution of the top-three residual ratio]
+\label{thm:null_distribution}
+Under Assumptions~\ref{ass:regular_variation} and~\ref{ass:tail_independence}, and assuming consistency with the tail-index estimate, let \(k=3\) and \(U=\alpha_{\mathrm{tail}}\ln\tau\), where \(\tau=T_1/T_3\). Then
+
+\begin{equation}
+U = Z_{1} + \frac{Z_{2}}{2}\quad\quad Z_{1},Z_{2} \sim \mathrm{i.i.d.}\mspace{6mu}\mathrm{Exp}(1)
+\label{eq:null_variable}
+\end{equation}
+
+and the density and survival function of \(U\) are
+
+\begin{equation}
+\begin{aligned}
+f_{U}(u) & = 2\exp(-u) - 2\exp(-2u) \\
+P(U > u) & = 2\exp(-u) - \exp(-2u)\quad\quad u \geq 0
+\end{aligned}
+\label{eq:null_distribution}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Setting \(k=3\) in Eq.~\eqref{eq:log_ratio} gives Eq.~\eqref{eq:null_variable}. The expression depends only on the first three order statistics. Its right-hand side depends on the tail order \(k\) but not on the number of tail samples \(K\) or the number of buses \(N\). The density of \(Z_1\) is \(\exp(-z)\), and that of \(Z_2/2\) is \(2\exp(-2z)\). Since the two are independent, their convolution yields
+
+\begin{equation*}
+f_{U}(u) = \int_{0}^{u}\exp[-(u - w)] \cdot 2\exp(-2w)\, dw = 2\exp(-u) - 2\exp(-2u)
+\end{equation*}
+
+Integration with respect to \(u\) gives the survival function \(P(U>u)=2\exp(-u)-\exp(-2u)\).
+\end{proof}
+
+The one-sided \(p\)-value for the observed concentration follows directly from Theorem~\ref{thm:null_distribution}. Let \(u=\alpha_{\mathrm{tail}}\ln\tau\). Then
+
+\begin{equation}
+p(\tau) = 2\tau^{-\alpha_{\mathrm{tail}}} - \tau^{-2\alpha_{\mathrm{tail}}}
+\label{eq:pvalue}
+\end{equation}
+
+Given a significance level \(q\), set \(p(\tau_q)=q\) and \(v=\tau_q^{-\alpha_{\mathrm{tail}}}\). Then \(2v-v^2=q\). For \(0<v\leq1\), the root is \(v=1-\sqrt{1-q}\), and the theoretical quantile is
+
+\begin{equation}
+\tau_{q} = \left( 1 - \sqrt{1 - q} \right)^{-1/\alpha_{\mathrm{tail}}}
+\label{eq:tau_quantile}
+\end{equation}
+
+Eq.~\eqref{eq:tau_quantile} shows that the functional form of the null distribution does not change with system size. Reducing the number of buses from 118 to 57 changes only the number of node-level residuals to be sorted. The tail index \(\alpha_{\mathrm{tail}}\) determines the numerical value of the quantile.
+
+\subsubsection{Alarm Threshold Calibration and Offline Algorithms}
+\label{subsubsec:threshold_calibration}
+
+To distinguish the single-channel concentration \(\tau\) from the fusion score \(s_t\), the analytical distribution is used only to check tail quantiles. The alarm threshold is instead determined from the normalised validation score. Specifically,
+
+\begin{equation}
+\lambda_{s} = Q_{1 - q_{s}}\left( \left\{ s_{t} \right\}_{t \in \mathcal{D}_{\mathrm{va}}} \right)
+\label{eq:alarm_threshold}
+\end{equation}
+
+An alarm is triggered when \(s_t>\lambda_s\). The analytical null distribution of \(\tau\) provides a reference for calibrating the concentration score. The empirical quantiles of \(s_t\) determine the nominal operating alarm rate.
+
+Figure~\ref{fig:4} shows the channel-wise residual field, the tail-concentration separation, and the empirical fused-score distribution used for alarm calibration.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4a_residual_heatmap.pdf}
+\caption{Node-level residual structure and score calibration. (a1)--(a4) \(V\), angle, \(P\) and \(Q\) residual fields, respectively; residual amplitude is normalised to the 99th percentile. (b) Top-one versus top-three residual shares for 889 normal and 101 attack frames. (c) Empirical fused L2 score distributions; the normal and attack means are approximately \(-0.095\) and \(0.140\), respectively, and the dashed line marks the calibrated threshold \(\lambda_s\approx1.650\).}
+\label{fig:4}
+\end{figure}
+
+Algorithm~\ref{alg:offline} summarises the offline training and calibration procedures for Stages 1 and 2 to support reproducibility.
+
+\begin{algorithm}[H]
+\caption{Offline Training and Statistical Calibration of LRTC-GDN}
+\label{alg:offline}
+\KwIn{\(\mathcal{D}_{0},\mathcal{D}_{\mathrm{va}},L_h,m,q_s\)}
+\KwOut{\(\Theta,\{\psi_n\},\{\varphi_c\},\{\mathrm{med}_c\},\{\mathrm{IQR}_c\},\{w_c\},\widehat{\alpha}_{\mathrm{tail}},\lambda_s\)}
+\(\Theta,\{\psi_n\}\leftarrow\mathrm{Train}_{\mathrm{GDN}}(\mathcal{D}_{0})\)\;
+\(\varepsilon_{t,n,c}\leftarrow\left|z_{t,n,c}-\widehat{z}_{t,n,c}\right|,\quad t\in\mathcal{D}_{0}\)\;
+\(\mathrm{med}_c,\mathrm{IQR}_c\leftarrow\mathrm{Estimate}(\mathcal{D}_{0})\)\;
+\(\widetilde{\varepsilon}_{t,n,c}\leftarrow\dfrac{\varepsilon_{t,n,c}-\mathrm{med}_c}{\mathrm{IQR}_c+\delta}\)\;
+\(A_{\varphi_c}\leftarrow\mathrm{Train}_{\mathrm{AE}}\left(\{\widetilde{\boldsymbol{\varepsilon}}_{t}^{c}\}_{t\in\mathcal{D}_{0}}\right)\)\;
+\(\{w_c\}\leftarrow\mathrm{Calibrate}_{\mathrm{weight}}(\mathcal{D}_{\mathrm{va}})\)\;
+\(\widehat{\alpha}_{\mathrm{tail}}\leftarrow\mathrm{Hill}(\mathcal{D}_{\mathrm{va}},m)\)\;
+\(s_t\leftarrow\mathrm{Score}(\mathcal{D}_{\mathrm{va}};\Theta,\{\psi_n\},\{A_{\varphi_c}\},\{w_c\})\)\;
+\(\lambda_s\leftarrow Q_{1-q_s}\left(\{s_t\}_{t\in\mathcal{D}_{\mathrm{va}}}\right)\)\;
+\Return \(\Theta,\{\psi_n\},\{\varphi_c\},\{\mathrm{med}_c\},\{\mathrm{IQR}_c\},\{w_c\},\widehat{\alpha}_{\mathrm{tail}},\lambda_s\)\;
+\end{algorithm}
+
+\subsection{Stage 3: Online Detection and Bus Localisation}
+\label{subsec:stage3}
+
+During online operation, the model and calibration parameters remain fixed. New measurements are passed through the graph-free GDN using a sliding window. The offline standardisation parameters, residual autoencoder and channel weights are applied directly. After an alarm, the same residual field supports event aggregation and bus prioritisation.
+
+\subsubsection{Frame-Level Alarms and Event Windows}
+\label{subsubsec:event_windows}
+
+For each incoming frame, \(s_t\) is compared with \(\lambda_s\). A frame-level alarm is triggered when \(s_t\) exceeds the threshold. Consecutive alarm frames are merged into an event window \(\mathcal{E}\) so that a single operating-state transition is not split into multiple events.
+
+\subsubsection{Bus Localisation Based on P-Channel Residuals}
+\label{subsubsec:localisation}
+
+To rank buses for post-alarm inspection, we use the P-channel residuals, which are most directly associated with load redistribution. For event window \(\mathcal{E}\), the localisation score of bus \(n\) is the mean P-channel residual within the window:
+
+\begin{equation}
+q_{n} = \frac{1}{|\mathcal{E}|}\sum_{t\in\mathcal{E}}e_{t,n,P}
+\label{eq:localisation_score}
+\end{equation}
+
+Candidate buses \(\widehat{\mathcal{S}}_{\mathcal{E}}\) are ranked in descending order of \(q_n\). Temporal averaging reduces single-frame noise and preserves persistent bus deviations. Frame-level Hit@k evaluates whether the top \(k\) candidates include the attacked bus in each frame. Event-level Hit@k ranks buses using their window-averaged scores to represent the inspection sequence after an alarm.
+
+\subsubsection{Online Algorithm and Computational Cost}
+\label{subsubsec:online_cost}
+
+Algorithm~\ref{alg:online} summarises frame-by-frame detection and post-alarm localisation in Stage 3.
+
+\begin{algorithm}[H]
+\caption{LRTC-GDN Online Detection and Bus Localisation}
+\label{alg:online}
+\KwIn{\(\{\mathbf{z}_{t}\}_{t=1}^{T},\Theta,\{\psi_n\},\{\varphi_c\},\{\mathrm{med}_c\},\{\mathrm{IQR}_c\},\{w_c\},\lambda_s\)}
+\KwOut{\(\mathcal{A},\{\widehat{\mathcal{S}}_{\mathcal{E}}\}\)}
+\For{\(t=1,2,\ldots,T\)}{
+\(\widehat{\mathbf{z}}_{t,n}\leftarrow f_{\psi_n}\left(\mathbf{z}_{t-L_h+1:t,n};\Theta,\mathbf{g}_n\right)\)\;
+\(\widetilde{\varepsilon}_{t,n,c}\leftarrow\dfrac{\varepsilon_{t,n,c}-\mathrm{med}_c}{\mathrm{IQR}_c+\delta}\)\;
+\(e_{t,n,c}\leftarrow\left|\widetilde{\varepsilon}_{t,n,c}-\left[A_{\varphi_c}\left(\widetilde{\boldsymbol{\varepsilon}}_{t}^{c}\right)\right]_{n}\right|\)\;
+\(M_t^c\leftarrow\max_{1\leq n\leq N}e_{t,n,c}\)\;
+\(\tau_t^c\leftarrow T_1^c/T_3^c\)\;
+\(s_t\leftarrow\sum_{c=1}^{4}w_c\left[(1-\beta_{\mathrm{mix}})\widetilde{M}_t^c+\beta_{\mathrm{mix}}\widetilde{\tau}_t^c\right]\)\;
+\If{\(s_t>\lambda_s\)}{\(\mathcal{A}\leftarrow\mathcal{A}\cup\{t\}\)\;}
+}
+\ForEach{\(\mathcal{E}\in\mathcal{E}_{\mathrm{all}}\)}{
+\(q_n\leftarrow\dfrac{1}{|\mathcal{E}|}\sum_{t\in\mathcal{E}}e_{t,n,P}\)\;
+\(\widehat{\mathcal{S}}_{\mathcal{E}}\leftarrow\mathrm{TopK}_n(q_n)\)\;
+}
+\Return \(\mathcal{A},\{\widehat{\mathcal{S}}_{\mathcal{E}}\}\)\;
+\end{algorithm}
+
+To evaluate online overhead, let \(T\) denote the number of test frames, \(L_h\) the historical window length, \(d\) the hidden dimension and \(r\) the hidden-layer dimension of the channel autoencoder. The overall computational complexity is \(\mathcal{O}(TN(L_hd^2+4r+4\log N))\). Online inference involves only forward computation, threshold comparison and ranking of buses by their node-level residuals.
+
+\section{Experiments and Analysis}
+\label{sec:experiments}
+
+To answer Q1, Q2 and Q3, we first specify the data, baselines and statistical measures. Three groups of comparative experiments then evaluate detection gain, reproducibility and localisation performance.
+
+\textbf{Q1:} When training and calibration use only normal data, how well does LRTC-GDN detect AC-consistent load redistribution attacks relative to representative baselines?
+
+\textbf{Q2:} Is the detection gain reproduced under single-event evaluation, graph-propagation isolation and the IEEE 57-bus system, or is it driven by event duration, attack-frame prevalence or a single test system?
+
+\textbf{Q3:} Can P-channel node-level residuals rank the attacked buses within an event window, and what candidate coverage and Hit@1 rate do they achieve? Here, Hit@k denotes the fraction of cases in which the top \(k\) candidates include at least one attacked bus.
+
+\subsection{Data and Experimental Protocol}
+\label{subsec:data_protocol}
+
+The IEEE 118-bus system is the main test system, with 472 measurement channels. Cross-system experiments use the IEEE 57-bus system, with 228 measurement channels. The main test set contains 990 evaluation frames, including 101 attack frames. Attack frames account for 10.20\% of this set, and random ranking yields an AUC-PR reference of approximately 0.102. All attack frames are generated by solving the AC power flow equations. The normal and attacked frames have maximum active-power residuals of \(9.955\times10^{-8}\) MW and maximum reactive-power residuals of \(5.886\times10^{-7}\) MVAr. Their mean chi-squared statistics are 236.13 and 237.94, respectively, against a reference of \(\chi^2_{236}\). These checks confirm that the attacked frames remain AC-feasible and produce a normal static-BDD response. Throughout this paper, HRn denotes an \(n\%\) load-redistribution level (for example, HR10 denotes 10\%), and Single101 denotes the 101-frame single-event block defined below.
+
+To hold event duration and attack-frame prevalence constant, we construct Single101. It contains three physical events, and each file contains 101 attack frames. Each of the three files is paired with each of the 10 random seeds, yielding 30 runs. These runs do not constitute 30 independent physical events. All models are trained, tuned and threshold-calibrated using only normal training and validation sets.
+
+\subsection{Comparative Models}
+\label{subsec:baselines}
+
+We group the methods according to whether attack labels are used. The group without attack labels includes the chi-squared BDD (Chi2-BDD) and the largest-normalised-residual BDD (LNR-BDD); the temporal reconstruction methods LSTM-ED, USAD and TranAD; and the graph models GDN, GAT-AE, GraphSAGE-AE and GCN-AE \cite{ref38}. Graph prediction methods include STGNN-Forecast \cite{ref39} and GAT-Forecast \cite{ref40}. Neighbourhood and statistical detectors include Mahalanobis distance \cite{ref41}, Gaussian mixture model (GMM), principal component analysis (PCA), local outlier factor (LOF), one-class support vector machine (OCSVM), \(k\)-nearest neighbours (kNN) \cite{ref42}, isolation forest \cite{ref44} and histogram-based outlier score (HBOS) \cite{ref45}. L0, L1 and L2 are ablation variants. L0 uses only the maximum residual of the graph-free GDN. L1 adds four-channel amplitude reliability fusion. L2 combines amplitude and concentration scores and is the complete LRTC-GDN configuration. The original GDN retains its native score and 99th-percentile historical threshold.
+
+DAMGAT, Graphon-FDIA and logistic regression on frozen graph-free GDN features are used only as supervised reference methods. They are excluded from the main comparison and hyperparameter tuning. The main comparisons are label-free.
+
+\subsection{Evaluation Metrics and Statistical Analysis}
+\label{subsec:metrics}
+
+Detection performance is evaluated mainly by the area under the precision-recall curve (AUC-PR), with the area under the receiver operating characteristic curve (ROC-AUC) as a supplementary metric. AUC-PR measures whether attack frames are ranked near the top under low attack-frame prevalence. ROC-AUC measures overall ranking. For localisation, Hit@k is the fraction of evaluated cases in which the attacked bus appears among the top \(k\) candidate buses, and Recall@3 is the fraction of attacked buses recovered within the top-three candidates. Frame-level metrics are calculated for each attack frame. Event-level metrics aggregate P-channel residuals within the alarm window before candidate buses are ranked.
+
+To account for correlated runs, we first average the results across attack intensities for each random seed. We then evaluate the paired differences using a two-sided paired \(t\)-test. For Single101, files and seeds are paired jointly. The main text reports \(p\)-values only for pre-specified primary comparisons and key structural contrasts. The fusion-score threshold is set to a quantile of the normal validation scores.
+
+\subsection{Experimental Analysis}
+\label{subsec:experimental_results}
+
+\subsubsection{Answering Q1: Main Detection Performance and Attack Intensity Boundaries}
+\label{subsubsec:q1}
+
+To answer Q1, we compare detection across five attack intensity levels and their mean on the IEEE 118-bus system, as shown in Table~\ref{tab:detection} and Figure~\ref{fig:5}. Table~\ref{tab:detection} reports a selected set of methods with exact AUC-PR and ROC-AUC values, whereas Figure~\ref{fig:5}(a) shows the complete baseline matrix and Figure~\ref{fig:5}(b,c) shows the corresponding intensity trends. L2 reaches an AUC-PR of 0.7279 and a ROC-AUC of 0.8769. This is an improvement of 0.2608 over the original GDN, and improvements of 0.0788 and 0.0704 over L0 and L1, respectively. Among external label-free methods, GAT-AE achieves the highest AUC-PR (0.3636), whilst static BDD is near the chance level. This result is consistent with the analysis in Section~\ref{subsec:static_bdd}. The discriminative information mainly comes from node-level temporal residuals. Amplitude fusion provides a limited gain, and tail concentration adds information about the spatial pattern of the bus residuals.
+
+
+\begin{table}[!tbp]
+\centering
+\caption{LRTC-GDN improves low- and medium-intensity detection, whereas the advantage narrows as the attack intensity approaches HR50}
+\label{tab:detection}
+\ManuscriptTableStyle
+\setlength{\tabcolsep}{0.5pt}
+\begin{threeparttable}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccccccc@{}}
+\toprule
+\textbf{Method} & \textbf{HR10} & \textbf{HR20} & \textbf{HR30} & \textbf{HR40} & \textbf{HR50} & \textbf{AUC-PR} & \textbf{ROC-AUC} \\
+\midrule
+\textbf{L2: LRTC-GDN} & \textbf{0.326} & \textbf{0.647} & \textbf{0.833} & \textbf{0.902} & 0.932 & \textbf{0.7279} & \textbf{0.8769} \\
+L1: 4-channel & 0.246 & 0.498 & 0.731 & 0.880 & \textbf{0.933} & 0.6575 & 0.8709 \\
+L0: max. residual & 0.237 & 0.449 & 0.747 & 0.886 & 0.927 & 0.6491 & 0.8552 \\
+\midrule
+Original GDN & 0.161 & 0.306 & 0.494 & 0.633 & 0.741 & 0.4671 & 0.7871 \\
+GAT-AE & 0.157 & 0.224 & 0.356 & 0.441 & 0.640 & 0.3636 & 0.7920 \\
+GCN-AE & 0.161 & 0.232 & 0.355 & 0.452 & 0.614 & 0.3629 & 0.7844 \\
+LSTM-ED & 0.154 & 0.209 & 0.338 & 0.410 & 0.498 & 0.3217 & 0.7774 \\
+USAD & 0.127 & 0.192 & 0.307 & 0.407 & 0.513 & 0.3093 & 0.7750 \\
+TranAD & 0.123 & 0.154 & 0.233 & 0.358 & 0.479 & 0.2692 & 0.7680 \\
+\midrule
+Chi2-BDD & 0.105 & 0.105 & 0.105 & 0.105 & 0.105 & 0.1045 & 0.4964 \\
+\bottomrule
+\end{tabular*}
+\begin{tablenotes}\scriptsize
+\item Note: L1 and L0 denote four-channel fusion and the maximum residual, respectively. AUC-PR and ROC-AUC are means over HR10--HR50. Chance-level AUC-PR is 0.102 for the 101 attack frames in 990 evaluation frames. Bold marks the largest value in each column.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+To isolate the source of the gain, we compare the three ablation variants under the same residual backbone and calibration protocol. The mean differences are L1\(-\)L0 = +0.0084 and L2\(-\)L1 = +0.0704. Four-channel amplitude fusion mainly improves physical interpretability. The main gain of the complete L2 configuration comes from tail concentration, which is sensitive to the spatial distribution of node-level residuals.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_main_performance.pdf}
+\caption{IEEE 118-bus detection performance. (a) Full-baseline AUC-PR matrix for external methods, ablations and LRTC-GDN across HR10--HR50. (b) Intensity trajectories for L0, L1 and L2. (c) Paired net AUC-PR gains over attack intensity. Chance-level AUC-PR is \(0.102\). L1 slightly exceeds L2 at HR50 (\(0.933\) vs. \(0.932\)).}
+\label{fig:5}
+\end{figure}
+
+To identify the attack intensities at which the gain persists, we examine the intensity curves. For L2, the AUC-PR values at HR10, HR20 and HR30 are 0.326, 0.647 and 0.833 respectively. For L0, the corresponding values are 0.237, 0.449 and 0.747. At HR30, L1 reaches 0.731, which is lower than 0.747 for L0. At HR40 and HR50, L2 and L0 reach 0.902/0.886 and 0.932/0.927. Both methods achieve high detection performance, and the absolute difference decreases. The gain of L2 is therefore concentrated at HR10-HR30, while detection remains high at HR40-HR50.
+
+To avoid tuning on the test attack data, the main experiment fixes \(k=3\) and \(\beta_{\mathrm{mix}}=0.5\) before evaluation. The tail index is estimated from the normal validation residuals of each system. The alarm threshold is a quantile of the fused normal validation scores. \(k=3\) uses the first three order statistics and provides stable tail estimates. \(\beta_{\mathrm{mix}}=0.5\) assigns equal nominal weight to amplitude and concentration. This setting supports a standardised comparison and is not selected from the test set. When the system changes, the tail index, normalisation parameters and alarm threshold are re-estimated, while \(k\) and \(\beta_{\mathrm{mix}}\) remain fixed.
+
+\subsubsection{Answering Q2: Single-Event Evaluation, Graph-Propagation Isolation and Cross-System Reproducibility}
+\label{subsubsec:q2}
+
+To address the first part of Q2, we use Single101 for single-event evaluation. The AUC-PR values of L0, L1 and L2 are 0.1458 \ensuremath{\pm} 0.0111, 0.1364 \ensuremath{\pm} 0.0143 and 0.1612 \ensuremath{\pm} 0.0245, respectively. The paired L2\(-\)L1 difference is +0.0248 \ensuremath{\pm} 0.0157, and all 30 paired differences are positive. The corresponding ROC-AUC values are 0.6400, 0.5936 and 0.5868. L2 does not improve global separability, so its gain is mainly in ranking under low attack-frame prevalence. In detection tasks with few attack frames, AUC-PR better reflects this ranking gain. Single101 therefore provides evidence of a consistent directional improvement of L2 over L1 when files and random seeds are paired.
+
+To isolate the effect of cross-bus propagation, we fix 5 seeds and 5 intensity levels and change only the graph configuration used for prediction. The L2 AUC-PR values under the graph-free, fully connected, physical-topology and learned-graph configurations are 0.8078, 0.7506, 0.6636 and 0.3562, respectively. The graph-free configuration yields the highest AUC-PR. All configurations with cross-bus propagation show lower AUC-PR, and the learned graph causes the largest decline. Learnable graph propagation therefore weakens the separability of local node-level residuals. Results for the graph configurations support the graph-free design, which preserves the temporal residuals of each bus and the local load changes introduced by the load redistribution attack.
+
+Figure~\ref{fig:6} sets this graph comparison alongside the residual-source and bus-identity controls.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig6_component_attribution.pdf}
+\caption{Controlled component attribution. (a) Graph-propagation isolation; graph-free L2 reaches an AUC-PR of \(0.8078\). (b) Residual-source substitution; the graph-free GDN reaches \(0.6500\). (c) Bus-identity paired drop; the mean difference without minus with node embeddings is \(-0.1219\) (\(p=0.0197\)). The three panels use different experimental protocols and are not combined into a single ranking.}
+\label{fig:6}
+\end{figure}
+
+To assess cross-system reproducibility, we vary system size, attack intensity and the normal residual tail on the IEEE 57-bus system. The mean L2\(-\)L0 difference across five intensity levels is +0.0672 \ensuremath{\pm} 0.0481, with positive differences for 9 of 10 seeds (\(p=0.001687\)). For L2\(-\)L1, 45 of 50 intensity--seed pairs are positive. At HR15, L0, L1 and L2 reach 0.3912, 0.3531 and 0.5022, respectively. These results are consistent with the overall trend. The five-level mean, the 50 paired results and the HR15 result together show that L2 maintains a consistent direction of improvement across different system sizes and residual distributions.
+
+Figure~\ref{fig:7} presents the cross-system curves and the corresponding paired differences.
+
+\begin{table}[!tbp]
+\centering
+\caption{Ablation and cross-system comparison of LRTC-GDN}
+\label{tab:reproducibility}
+\ManuscriptTableStyle
+\begin{threeparttable}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccccc@{}}
+\toprule
+\multicolumn{6}{c}{\textit{(a) Layer ablation across evaluation conditions (AUC-PR)}} \\
+\textbf{Evaluation set} & \textbf{Protocol} & \textbf{L0} & \textbf{L1} & \textbf{L2} &
+\textbf{\(\Delta\)(L2\(-\)L1)} \\
+\midrule
+IEEE 118 & HR10--HR50 mean & 0.6491 & 0.6575 & \textbf{0.7279} & \(+0.0704\) \\
+Single101 & 101-frame event & 0.1458 & 0.1364 & \textbf{0.1612} & \(+0.0248\) \\
+IEEE 57 & HR15 & 0.3912 & 0.3531 & \textbf{0.5022} & \(+0.1492\) \\
+\bottomrule
+\end{tabular*}
+\vspace{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccc@{}}
+\toprule
+\multicolumn{4}{c}{\textit{(b) Bus identity and graph propagation (L2 AUC-PR)}} \\
+\textbf{Configuration} & \textbf{AUC-PR} & \textbf{\(\Delta\) vs. graph-free} & \textbf{Normalized AUC-PR} \\
+\midrule
+Graph-free, full L2 & \textbf{0.8078} & Reference & 1.000 \\
+Fully connected & 0.7506 & \(-0.0572\) & 0.929 \\
+Physical topology & 0.6636 & \(-0.1442\) & 0.821 \\
+Learned graph & 0.3562 & \(-0.4516\) & 0.441 \\
+Without bus embedding\tnote{a} & 0.6860 & \(-0.1219\pm0.0724\) & 0.849 \\
+\bottomrule
+\end{tabular*}
+\vspace{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccc@{}}
+\toprule
+\multicolumn{4}{c}{\textit{(c) Residual source under the same scoring protocol}} \\
+\textbf{Residual source} & \textbf{AUC-PR} & \textbf{\(\Delta\) vs. GDN} & \textbf{Normalized AUC-PR} \\
+\midrule
+Graph-free GDN & \textbf{0.6500} & Reference & 1.000 \\
+PCA & 0.5222 & \(-0.1278\) & 0.803 \\
+LSTM & 0.4971 & \(-0.1529\) & 0.765 \\
+Persistence & 0.1267 & \(-0.5233\) & 0.195 \\
+\bottomrule
+\end{tabular*}
+\begin{tablenotes}\scriptsize
+\item Note: Single101 contains 30 correlated file--seed pairs, not 30 independent physical events. Across the five IEEE 57 intensities, the mean L2\(-\)L0 difference is \(+0.0672\pm0.0481\), with 9/10 seed-level differences positive (\(p=0.0017\)). Panel (b) uses five seeds and five intensity levels (25 runs), and panel (c) uses three seeds and three intensity levels (9 runs); the panels are not pooled into a single ranking. Single101 SD: L0 0.0111, L1 0.0143, L2 0.0245; IEEE 57 HR15 SD: L0 0.0768, L1 0.1026, L2 0.1247. Normalized AUC-PR is the ratio to the corresponding graph-free reference.
+\item[a] Paired mean difference over five seeds, \(p=0.0197\); 0/5 differences are positive.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig7_cross_system.pdf}
+\caption{Cross-system replication and paired statistical evidence. (a) Single101 AUC-PR; L2 reaches \(0.1612\) against a chance level of \(0.102\). (b) IEEE 57-bus intensity trajectories; at HR15, L2 reaches \(0.5022\), which is \(0.1492\) above L1. (c) Seed-level L2\(-\)L0 bars and L2\(-\)L1 markers after within-seed averaging over five attack intensities. The five-level per-seed mean for L2\(-\)L0 is \(0.0672\pm0.0481\), with positive differences for 9 of 10 seeds. For Single101, all 30 L2\(-\)L1 paired differences are positive; these runs comprise three physical events and ten seeds per event and are correlated rather than independent events.}
+\label{fig:7}
+\end{figure}
+
+Single101 and the IEEE 57-bus system provide complementary evidence of reproducibility. Single101 keeps event duration fixed and produces positive differences in 30 of 30 pairs. The IEEE 57-bus system varies system size, attack intensity and the residual-tail distribution, and yields consistent results for 9 of 10 seeds and 45 of 50 pairs. Both analyses recalibrate the tail index and threshold. The transferable components are the node-level residuals, the preservation of local information and the distinction between attack intensity and residual-distribution shape. The magnitude of the gain varies with the system and residual distribution, so comparisons should be based on paired results within each system.
+
+\subsubsection{Answering Q3: Attacked-Bus Localisation Using P-Channel Residuals}
+\label{subsubsec:q3}
+
+To answer Q3, we use the P-channel node-level residuals from the detection stage. The P-channel residuals of each bus are averaged within the event window, and candidate buses are ranked in descending order of score. Frame-level metrics evaluate the top \(k\) candidates of each attack frame. Event-level metrics evaluate the candidate set after a single alarm. The localisation protocol and evidence are summarised in Figure~\ref{fig:8}. Neither metric uses training labels.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig8_localization_boundary.pdf}
+\caption{Localisation boundary from P-channel residuals. (a) Single101 any-hit coverage over three physical events \(\times\) ten seeds. (b) Seed-level complete recovery. (c) Ranks of the 90 true-bus records associated with the 30 correlated event--seed runs. (d) Top-six P-channel mean scores for the three physical events. Any-hit@\(k\) indicates that at least one attacked bus is in the top \(k\), whereas complete recovery requires all attacked buses. Event-level Any-hit@3 is \(1.00\), while complete recovery starts at Top-5; Top-3 complete recovery is \(0/30\).}
+\label{fig:8}
+\end{figure}
+
+At the frame level, Hit@1 is 0.2825 and Hit@3 is 0.6119. The normal reference achieves only 0.0842 at Hit@3. The top three candidates therefore include more attacked buses than the normal reference. At the event level, Hit@3 and Hit@5 are both 1.0000, and Recall@3 is 0.5889. After an alarm, the candidate set therefore includes the attacked bus among the top three. Hit@1 is 0.0333, so localisation mainly enables candidate prioritisation rather than reliable top-1 localisation.
+
+These results should be interpreted within the experimental design. The 30 event-level runs consist of 3 physical events \ensuremath{\times} 10 seeds and do not constitute 30 independent physical events. A Hit@3 of 1.0000 only shows that the attacked buses in the three physical events are included in the top three candidates. It does not provide a reliable estimate of top-1 localisation performance in operation.
+
+\subsubsection{Ablation Study: Bus Identity and Residual Sources}
+\label{subsubsec:ablation}
+
+To test whether bus identity is necessary, we remove bus embeddings across five seeds and five intensity levels. The complete L2 configuration reaches 0.8078, whilst removing bus embeddings reduces AUC-PR to 0.6860. The paired difference is -0.1219 (\(p=0.0197\)). Removing bus embeddings impaired the model's ability to retain local load changes caused by attacks at a few buses.
+
+To test whether the gain depends on a specific predictor, we replace the residual source while keeping the scoring protocol unchanged. The L2 AUC-PR values for the graph-free GDN, PCA, LSTM and a persistence predictor are 0.6500, 0.5222, 0.4971 and 0.1267, respectively. The graph-free GDN arranges the four-channel prediction residuals for each bus into a node-level residual field. This residual field is used to compute the amplitude and tail-concentration scores, and this comparison examines whether node-level temporal residuals are suitable under a common scoring protocol.
+
+The graph-configuration and residual-source experiments use different protocols. The former examines local residual preservation, whereas the latter examines dependence on the predictor. Results for the graph configurations show that disabling cross-bus propagation maintains local attack effects at a few buses. Results for the residual sources show that node-level temporal prediction yields residuals suitable for amplitude and tail-concentration scoring under the common scoring protocol. Together, these comparisons indicate that bus embeddings and graph-free propagation maintain local residual information, while node-level temporal prediction supplies the residuals used for the two scores.
+
+\subsubsection{Statistical Analysis}
+\label{subsubsec:statistics}
+
+To avoid treating correlated runs as independent samples, we use the random seed as the primary pairing unit. For the IEEE 57-bus system, we first average the five attack intensities for each seed and then perform a two-sided paired \(t\)-test on the 10 seed pairs. For Single101, files and seeds are paired jointly, giving 30 correlated pairs. We report the paired difference, sample standard deviation, number of positive pairs and \(p\)-value. For Single101, L2\(-\)L1 is positive in 30 of 30 pairs. For the IEEE 57-bus system, L2\(-\)L0 is positive in 9 of 10 seeds, with \(p=0.001687\). Removing bus embeddings gives a negative difference of -0.1219, with \(p=0.0197\). These \(p\)-values provide evidence of directional consistency across pre-specified comparisons. The mean and sample standard deviation of the paired AUC-PR differences summarise the gain and its variability. The average gain is concentrated at low and medium attack intensities, with limited marginal gain at HR40 and HR50. At the event level, 10 seeds correspond to 3 physical events. The physical event is the unit of analysis, and seeds are used to assess within-event repeatability. Closed-form \(p\)-values from the tail model are used only to check the calibration of single-channel concentration.
+
+The paired contrasts are summarized in Table~\ref{tab:reproducibility}(a), and Figure~\ref{fig:7}(c) shows the distribution of paired differences for the IEEE 57-bus system.
+
+\subsubsection{Computational Overhead and Post-Alarm Inspection Value}
+\label{subsubsec:operational_value}
+
+To quantify computational cost and post-alarm utility, all measurements were taken on a single NVIDIA RTX 4060 Laptop GPU with 8 GB of memory. The detection and four-channel residual modules contain 64,185 trainable parameters, comprising 30,208 node-embedding parameters, 961 other GDN-T parameters and 33,016 residual-autoencoder parameters. The GDN-T backbone alone contains 31,169 parameters. LRTC-GDN is therefore approximately 8.0\ensuremath{\times} smaller than LSTM-ED and 11.2\ensuremath{\times} smaller than USAD. This compactness is specific to the sequence-reconstruction baselines. GCN-AE and GAT-AE are smaller (1,364 and 1,532 parameters, respectively), but their measured forward times are 3.110 and 3.149 ms per window, compared with 1.188 ms for LRTC-GDN. USAD and LSTM-ED are faster in the architecture-level test despite their larger parameter counts. The supported claim is thus a more compact detector than the sequence-reconstruction baselines, not uniformly lower latency across all architectures.
+
+With five-frame windows and 472 feature nodes, the graph-free backbone requires 0.409 ms per window at batch size 1, compared with 1.188 ms for the physical-topology control and 6.937 ms for the fully connected control. At batch size 256, the graph-free backbone and physical-topology control require 0.038 ms and 0.230 ms per window, respectively. Their peak allocated memory is 188.7 MiB and 2,540.0 MiB, whilst the fully connected control exceeds the available memory at 15,730.8 MiB. These graph-benchmark values are separate from the architecture-level model comparison in Table~\ref{tab:model_cost}. Across five seeds, 30-epoch backbone training takes 42.15 \(\pm\) 3.32 s, and the subsequent HR50 tail calibration, evaluation and localisation take 17.26 \(\pm\) 0.25 s. No matched training-time comparison was run for the external models.
+
+At the target false positive rate of 1\%, L2 generates alarms on four of five seeds, whereas L0 and L1 generate none. All flagged frames in the four L2 runs are true attack frames. The P-channel residual field also supports post-alarm inspection without a second localisation network. Across the 21 physical events in the inspection-budget analysis, Top-5 candidates include at least one attacked bus in every event, completely cover 60.5\% of events and recover 85.4\% of attacked buses. Top-10 complete coverage rises to 78.6\%. Complete coverage requires an average of 11.8 buses and a median of 5.2 buses out of 118, representing a 90.0\% reduction relative to inspecting all buses. These results support a compact detector relative to sequence-reconstruction baselines, a graph-free-forward advantage over the graph-propagation controls, and a direct post-alarm inspection benefit with zero additional localisation-network parameters. Coverage is lower for multi-bus events, which require broader candidate sets.
+
+Table~\ref{tab:model_cost} and Figure~\ref{fig:9} summarise the trainable-parameter count and architecture-level forward cost.
+
+\begin{table}[!tbp]
+\centering
+\caption{Model complexity and architecture-level forward cost.}
+\label{tab:model_cost}
+\begin{threeparttable}
+\ManuscriptTableStyle
+\setlength{\tabcolsep}{1pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}\toprule
+Model / component & Parameters & Mean (ms/window) & P95 (ms/window) & Peak alloc. (MiB) \\\midrule
+LRTC-GDN & 64,185 & 1.188 & 1.656 & 6.75 \\
+GDN-T backbone & 31,169 & 0.448 & 0.628 & 6.75 \\
+LSTM-ED & 509,560 & 0.434 & 0.721 & 15.15 \\
+USAD & 719,040 & 0.363 & 0.533 & 5.95 \\
+TranAD & 170,136 & 1.088 & 2.022 & 5.94 \\
+GCN-AE & 1,364 & 3.110 & 4.990 & 6.81 \\
+GAT-AE & 1,532 & 3.149 & 5.122 & 6.83 \\
+Localisation add-on & 0 & -- & -- & -- \\
+\bottomrule
+\end{tabular*}
+\begin{tablenotes}\footnotesize
+\item LRTC-GDN and GDN-T use the trained seed-1 checkpoint. External models use random initialisation; timing is architecture-level only and does not imply detection performance. Localisation reuses the P-channel residuals and adds no separately trained network, but zero parameters do not imply zero localisation computation. Forward paths exclude preprocessing, calibration, thresholding and ranking.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig9_model_complexity_and_runtime.pdf}
+\caption{Model complexity and computational cost of LRTC-GDN. (a) Trainable parameter counts of LRTC-GDN, its GDN-T backbone, and reference architectures. (b) Architecture-level forward time for one five-frame window; dots denote mean latency and vertical ticks denote the 95th percentile. External baselines were randomly initialised, and the comparison is limited to forward computational cost rather than detection performance. (c) LRTC-GDN backbone training time and the combined tail-calibration, evaluation, and localisation time. Each value is obtained from five seed-specific runs, with one run per seed.}
+\label{fig:9}
+\end{figure}
+
+Table~\ref{tab:graph_cost} reports the separate graph-configuration benchmark.
+
+\begin{table}[!tbp]
+\centering
+\caption{Graph-configuration forward cost at batch sizes 1 and 256 (latency in ms/window; memory in MiB).}
+\label{tab:graph_cost}
+\begin{threeparttable}
+\ManuscriptTableStyle
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Configuration}} & \multicolumn{3}{c}{\textbf{Batch 1}} & \multicolumn{3}{c}{\textbf{Batch 256}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & \textbf{Status} & \textbf{Time} & \textbf{Memory} & \textbf{Status} & \textbf{Time} & \textbf{Memory} \\
+\midrule
+Graph-free GDN & OK & \textbf{0.4092} & \textbf{4.4} & OK & \textbf{0.0379} & \textbf{188.7} \\
+Physical topology & OK & 1.1881 & 10.2 & OK & 0.2304 & 2,540.0 \\
+Fully connected & OK & 6.9367 & 286.8 & OOM & -- & 15,730.8* \\
+\bottomrule
+\end{tabular*}
+\begin{tablenotes}\footnotesize
+\item Time is the mean latency for one five-frame window. Memory is peak allocated GPU memory, measured as \texttt{torch.cuda.max\_memory\_allocated}, not reserved memory. Batch 1 uses 500 timing runs and batch 256 uses 100. Bold marks the lowest value among successful configurations within each batch. Fully connected at batch 256 ended with CUDA out of memory; 15,730.8 MiB is the allocation recorded at failure, not a successful-run peak. No latency was imputed.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Tables~\ref{tab:inspection_budget} and~\ref{tab:inspection_components}, together with Figure~\ref{fig:inspection}, report the post-alarm inspection results.
+
+\begin{table}[!tbp]
+\centering
+\caption{Post-alarm inspection budget across 21 physical events.}
+\label{tab:inspection_budget}
+\begin{threeparttable}
+\ManuscriptTableStyle
+\footnotesize
+\setlength{\tabcolsep}{1pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccccc@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textbf{(a) Coverage of attacked buses (all values in \%)}} \\
+\textbf{Budget} & \textbf{Any-hit} & \textbf{95\% CI} & \textbf{Complete} & \textbf{95\% CI} & \textbf{Recall} & \textbf{95\% CI} \\
+\midrule
+Top-1 & 44.29 & 28.57--60.48 & 0.00 & 0.00--0.00 & 14.76 & 9.52--20.16 \\
+Top-3 & 99.05 & 97.62--100.00 & 14.29 & 3.81--26.67 & 67.14 & 61.75--72.86 \\
+Top-5 & \textbf{100.00} & 100.00--100.00 & 60.48 & 43.81--77.62 & 85.40 & 79.05--91.75 \\
+Top-10 & \textbf{100.00} & 100.00--100.00 & 78.57 & 62.38--91.92 & 92.70 & 87.62--97.30 \\
+Top-20 & \textbf{100.00} & 100.00--100.00 & \textbf{85.24} & 72.38--95.71 & \textbf{95.08} & 90.95--98.73 \\
+\bottomrule
+\end{tabular*}
+\vspace{0.45em}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}C{0.18\linewidth}C{0.30\linewidth}C{0.38\linewidth}@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{(b) Inspection efficiency (all values in \%)}} \\
+\textbf{Budget} & \textbf{Random recall} & \textbf{Candidate reduction} \\
+\midrule
+Top-1 & 0.85 & \textbf{99.15} \\
+Top-3 & 2.54 & 97.46 \\
+Top-5 & 4.24 & 95.76 \\
+Top-10 & 8.47 & 91.53 \\
+Top-20 & 16.95 & 83.05 \\
+\bottomrule
+\end{tabular*}
+\begin{tablenotes}\footnotesize
+\item Any-hit indicates at least one attacked bus in Top-\(k\); Complete indicates all attacked buses in Top-\(k\). Node recall is the fraction of all attacked buses recovered. Random recall is the expected node recall under uniform random ranking. Candidate reduction is relative to screening all 118 buses. CI columns report the lower and upper bounds of event-level bootstrap 95\% confidence intervals (10,000 resamples). Ten seed runs per event were averaged before event-level analysis. Bold marks the maximum for each coverage metric and for candidate reduction; random recall is a comparison baseline.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[!tbp]
+\centering
+\caption{Inspection-budget results by physical-event scope.}
+\label{tab:inspection_components}
+\begin{threeparttable}
+\ManuscriptTableStyle
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+\textbf{Metric} & \textbf{Budget} & \textbf{Combined (21)} & \textbf{Multievent (18)} & \textbf{Single101 (3)} \\
+\midrule
+\multirow{3}{*}{Any-hit (\%)} & Top-3 & 99.05 & 98.89 & \textbf{100.00} \\
+ & Top-5 & \textbf{100.00} & \textbf{100.00} & \textbf{100.00} \\
+ & Top-10 & \textbf{100.00} & \textbf{100.00} & \textbf{100.00} \\
+\cmidrule(lr){1-5}
+\multirow{3}{*}{Complete (\%)} & Top-3 & 14.29 & \textbf{16.67} & 0.00 \\
+ & Top-5 & 60.48 & \textbf{62.22} & 50.00 \\
+ & Top-10 & 78.57 & \textbf{80.00} & 70.00 \\
+\cmidrule(lr){1-5}
+\multirow{3}{*}{Node recall (\%)} & Top-3 & 67.14 & \textbf{68.52} & 58.89 \\
+ & Top-5 & 85.40 & \textbf{86.30} & 80.00 \\
+ & Top-10 & 92.70 & \textbf{93.15} & 90.00 \\
+\bottomrule
+\end{tabular*}
+\vspace{0.45em}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Efficiency metric} & \textbf{Top-3} & \textbf{Top-5} & \textbf{Top-10} \\
+\midrule
+Candidate reduction (\%) & 97.46 & 95.76 & 91.53 \\
+\bottomrule
+\end{tabular*}
+\begin{tablenotes}\footnotesize
+\item Values in parentheses are the numbers of physical events. Combined comprises 18 multievent and 3 Single101 physical events. Bold marks the maximum across the three event scopes for each metric and budget. Candidate reduction is determined by the inspection budget and is therefore identical across event scopes. Ten seed runs per physical event were averaged before event-level analysis. Single101's 30 event-seed runs are not 30 independent physical events.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig11_post_alarm_inspection_budget.pdf}
+\caption{Post-alarm inspection utility based on P-channel residual ranking. (a) Event-level Any-hit@\(k\) and Complete@\(k\) over 21 physical events, with event-level bootstrap 95\% confidence intervals. (b) Attacked-node recall for the combined, multievent and Single101 subsets, with the analytical random-ranking reference. (c) Candidate-set reduction relative to screening all 118 buses; the reductions at \(k=3\), \(5\) and \(10\) are approximately \(97.5\%\), \(95.8\%\) and \(91.5\%\), respectively. Ten seed runs per physical event were averaged before event-level analysis; the three Single101 physical events are not treated as 30 independent events.}
+\label{fig:inspection}
+\end{figure}
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+An AC-consistent load redistribution attack redistributes load across paired buses and solves the AC power flow equations. Measurements before and after the attack therefore correspond to AC-feasible operating points, and static bad data detection cannot distinguish normal from attacked frames. We propose LRTC-GDN, which disables cross-bus propagation in a GDN and constructs a node-level temporal residual field. This design preserves local load changes. Detection then uses residuals from \(V,\theta,P,Q\), together with the maximum residual amplitude and the ratio of the top three residuals. After an alarm, P-channel residuals are used for bus localisation.
+
+We analyse the scale invariance of \(\tau=T_1/T_3\). Under the Pareto tail approximation, we derive a reference distribution that depends only on the tail order and not on the number of buses. The fused score is still controlled by the empirical quantile of the normal validation scores under the current operating conditions. On the IEEE 118-bus system, the mean AUC-PR across five attack intensities increases from 0.6491 at L0 to 0.7279 at L2, with gains mainly at HR10--HR30. In Single101, all 30 paired runs show a positive L2\(-\)L1 gain. On the IEEE 57-bus system, the mean difference across five attack intensities is 0.0672, and 9 of 10 seed-level results are positive. Frame-level Hit@3 is 0.6119, and event-level Hit@3 and Hit@5 are both 1.0000 for three physical events. These results support the combined use of node-level residuals, local residual preservation and tail-concentration scoring.
+
+However, the conclusions mainly apply to scenarios with a static topology and sufficient normal validation data. The current experiments cover only the IEEE 118-bus and IEEE 57-bus systems. Event-level localisation involves only three physical events, and the tail analysis is limited to single-channel concentration and relies on the assumption of approximately independent tails. Additionally, channel-adaptive weighting balances fluctuation scales across channels but does not remove inter-channel correlations. Future work will incorporate switch states, line maintenance and network reconfiguration into residual modelling and normal-data calibration to support dynamic topologies and load-pattern drift. At the same time, we will also add field data and extend the benchmark to multiple-event and multiple-bus attacks, as well as scenarios with communication failures and concurrent bad data.
+
+\begin{thebibliography}{45}
+\bibitem{ref1}
+L. B. Ascari and A. S. Costa, ``A bad data resilient multisensor fusion framework for hybrid state estimation,'' IEEE Trans. Power Syst., vol. 39, no. 1, pp. 132--146, 2024, doi: 10.1109/TPWRS.2023.3261201.
+\bibitem{ref2}
+Y. Yuan, Z. Li, and K. Ren, ``Modeling load redistribution attacks in power systems,'' IEEE Trans. Smart Grid, vol. 2, no. 2, pp. 382--390, 2011, doi: 10.1109/TSG.2011.2123925.
+\bibitem{ref3}
+G. Hug and J. A. Giampapa, ``Vulnerability assessment of AC state estimation with respect to false data injection cyber-attacks,'' IEEE Trans. Smart Grid, vol. 3, no. 3, pp. 1362--1370, 2012, doi: 10.1109/TSG.2012.2195338.
+\bibitem{ref4}
+Y. Liu, P. Ning, and M. K. Reiter, ``False data injection attacks against state estimation in electric power grids,'' in Proc. 16th ACM Conf. Computer and Communications Security, 2009, pp. 21--32, doi: 10.1145/1653662.1653666.
+\bibitem{ref5}
+A. Pinceti, L. Sankar, and O. Kosut, ``Detection and localization of load redistribution attacks on large-scale systems,'' J. Mod. Power Syst. Clean Energy, vol. 10, no. 2, pp. 361--370, 2022, doi: 10.35833/MPCE.2020.000088.
+\bibitem{ref6}
+O. Boyaci, M. R. Narimani, K. R. Davis, M. Ismail, T. J. Overbye, and E. Serpedin, ``Joint detection and localization of stealth false data injection attacks in smart grids using graph neural networks,'' IEEE Trans. Smart Grid, vol. 13, no. 1, pp. 807--819, 2022, doi: 10.1109/TSG.2021.3117977.
+\bibitem{ref7}
+P. Verma and C. Chakraborty, ``High impact local load redistribution attack without confidential network information,'' IEEE Trans. Smart Grid, vol. 15, no. 2, pp. 2383--2386, 2024, doi: 10.1109/TSG.2023.3343125.
+\bibitem{ref8}
+H. Yang, W. Zhang, Z. Liang, Z. Wang, C. Y. Chung, and Q. Wang, ``Parameter-free false data injection attack against AC state estimation: A canonical polyadic decomposition based approach,'' IEEE Trans. Power Syst., vol. 40, no. 3, pp. 2153--2164, 2025, doi: 10.1109/TPWRS.2024.3465874.
+\bibitem{ref9}
+D. Mukherjee, ``False data injection attack with minimal network information,'' IEEE Trans. Smart Grid, vol. 16, no. 6, pp. 5677--5680, 2025, doi: 10.1109/TSG.2025.3596772.
+\bibitem{ref10}
+W. Deng, Z. Xiang, K. Huang, J. Liu, C. Yang, and W. Gui, ``Detecting intelligent load redistribution attack based on power load pattern learning in cyber-physical power systems,'' IEEE Trans. Ind. Electron., vol. 71, no. 6, pp. 6285--6293, 2024, doi: 10.1109/TIE.2023.3294646.
+\bibitem{ref11}
+A. A. E. ElSayed, H. Khani, and H. E. Z. Farag, ``A new method for stealthy false data injection attack detection using advanced feasibility areas considering spatial distribution,'' IEEE Trans. Smart Grid, vol. 16, no. 4, pp. 3346--3358, 2025, doi: 10.1109/TSG.2025.3569783.
+\bibitem{ref12}
+X. Li, C. Xiao, J. Cohen, A. Elyashar, Y. Weng, and R. Puzis, ``Physically consistent null space alignment for detection of low-magnitude false data injection attacks,'' IEEE Trans. Power Syst., early access, 2026, doi: 10.1109/TPWRS.2026.3724287.
+\bibitem{ref13}
+A. Khaleghi, M. S. Ghazizadeh, and M. R. Aghamohammadi, ``A deep learning-based attack detection mechanism against potential cascading failure induced by load redistribution attacks,'' IEEE Trans. Smart Grid, vol. 14, no. 6, pp. 4772--4783, 2023, doi: 10.1109/TSG.2023.3256480.
+\bibitem{ref14}
+Z. Liu, T. Liu, Y. Song, and D. J. Hill, ``Consecutive load redistribution attack without line admittance information,'' IEEE Trans. Smart Grid, vol. 16, no. 2, pp. 1762--1774, 2025, doi: 10.1109/TSG.2024.3501356.
+\bibitem{ref15}
+C. Liu, Y. Tang, R. Deng, M. Zhou, and W. Du, ``Joint meter coding and moving target defense for detecting stealthy false data injection attacks in power system state estimation,'' IEEE Trans. Ind. Informat., vol. 20, no. 3, pp. 3371--3381, 2024, doi: 10.1109/TII.2023.3306937.
+\bibitem{ref16}
+W. Xu, I. M. Jaimoukha, and F. Teng, ``Robust moving target defence against false data injection attacks in power grids,'' IEEE Trans. Inf. Forensics Security, vol. 18, pp. 29--40, 2023, doi: 10.1109/TIFS.2022.3210864.
+\bibitem{ref17}
+W. Xu, M. Higgins, J. Wang, I. M. Jaimoukha, and F. Teng, ``Blending data and physics against false data injection attack: An event-triggered moving target defence approach,'' IEEE Trans. Smart Grid, vol. 14, no. 4, pp. 3176--3188, 2023, doi: 10.1109/TSG.2022.3231728.
+\bibitem{ref18}
+Y. Chen, S. Lakshminarayana, and H. V. Poor, ``Moving target defense against adversarial false data injection attacks in power grids,'' IEEE Internet Things J., vol. 12, no. 14, pp. 26315--26327, 2025, doi: 10.1109/JIOT.2025.3560127.
+\bibitem{ref19}
+P. Malhotra, A. Ramakrishnan, G. Anand, L. Vig, P. Agarwal, and G. Shroff, ``LSTM-based encoder-decoder for multi-sensor anomaly detection,'' arXiv:1607.00148, 2016.
+\bibitem{ref20}
+J. Audibert, P. Michiardi, F. Guyard, S. Marti, and M. A. Zuluaga, ``USAD: Unsupervised anomaly detection on multivariate time series,'' in Proc. 26th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining, 2020, pp. 3395--3404, doi: 10.1145/3394486.3403392.
+\bibitem{ref21}
+S. Tuli, G. Casale, and N. R. Jennings, ``TranAD: Deep transformer networks for anomaly detection in multivariate time series data,'' Proc. VLDB Endowment, vol. 15, no. 6, pp. 1201--1214, 2022, doi: 10.14778/3514061.3514067.
+\bibitem{ref22}
+A. Deng and B. Hooi, ``Graph neural network-based anomaly detection in multivariate time series,'' in Proc. AAAI Conf. Artificial Intelligence, vol. 35, no. 5, 2021, pp. 4027--4035, doi: 10.1609/aaai.v35i5.16523.
+\bibitem{ref23}
+P. Veli\v{c}kovi\'c, G. Cucurull, A. Casanova, A. Romero, P. Li\`{o}, and Y. Bengio, ``Graph attention networks,'' in Proc. Int. Conf. Learning Representations (ICLR), 2018, arXiv:1710.10903.
+\bibitem{ref24}
+W. L. Hamilton, R. Ying, and J. Leskovec, ``Inductive representation learning on large graphs,'' in Proc. Advances in Neural Information Processing Systems (NeurIPS), 2017, pp. 1024--1034, arXiv:1706.02216.
+\bibitem{ref25}
+X. Su, C. Deng, J. Yang, F. Li, C. Li, Y. Fu, and Z. Y. Dong, ``DAMGAT-based interpretable detection of false data injection attacks in smart grids,'' IEEE Trans. Smart Grid, vol. 15, no. 4, pp. 4182--4195, 2024, doi: 10.1109/TSG.2024.3364665.
+\bibitem{ref26}
+R. Atat, A. Takiddin, M. Ismail, and E. Serpedin, ``Graphon neural networks-based detection of false data injection attacks in dynamic spatio-temporal power systems,'' IEEE Open Access J. Power Energy, vol. 12, pp. 24--35, 2025, doi: 10.1109/OAJPE.2025.3530352.
+\bibitem{ref27}
+N. Li, J. Zhang, D. Ma, and J. Ding, ``Enhancing detection of false data injection attacks in smart grid using spectral graph neural network,'' IEEE Trans. Ind. Informat., vol. 21, no. 6, pp. 4543--4553, 2025, doi: 10.1109/TII.2025.3545044.
+\bibitem{ref28}
+W. Xia, Y. Li, L. Yu, and D. He, ``Locational detection of false data injection attacks in the edge space via Hodge graph neural network for smart grids,'' IEEE Trans. Smart Grid, vol. 15, no. 5, pp. 5102--5114, 2024, doi: 10.1109/TSG.2024.3389948.
+\bibitem{ref29}
+L. Xi, Z. Li, C. Chen, L. Cao, Y. He, and G. Yang, ``False data injection attack localization detection based on bidirectional spatiotemporal graph network enhanced by frequency domain perception,'' IEEE Trans. Rel., vol. 75, pp. 2499--2512, 2026, doi: 10.1109/TR.2026.3708844.
+\bibitem{ref30}
+G. Feng, K.-W. Lao, and G. Chen, ``Out-of-distribution detection of unknown false data injection attack with logit-normalized Bayesian ResNet,'' IEEE Trans. Smart Grid, vol. 15, no. 6, pp. 6005--6017, 2024, doi: 10.1109/TSG.2024.3416164.
+\bibitem{ref31}
+A. Bhattacharjee, A. K. Mondal, A. Verma, S. Mishra, and T. K. Saha, ``Deep latent space clustering for detection of stealthy false data injection attacks against AC state estimation in power systems,'' IEEE Trans. Smart Grid, vol. 14, no. 3, pp. 2338--2351, 2023, doi: 10.1109/TSG.2022.3216625.
+\bibitem{ref32}
+X. Ran, W. P. Tay, and C. H. T. Lee, ``Robust data-driven adversarial false data injection attack detection method with deep Q-network in power systems,'' IEEE Trans. Ind. Informat., vol. 20, no. 8, pp. 10405--10418, 2024, doi: 10.1109/TII.2024.3396527.
+\bibitem{ref33}
+S. Wu, Q. Wang, J. Hu, Y. Ye, Y. Tang, and W. He, ``Dynamic spatiotemporal measurement uncertainty-aware detection for robust power system state estimation against stealthy FDIA,'' IEEE Internet Things J., vol. 13, no. 12, pp. 27656--27671, 2026, doi: 10.1109/JIOT.2026.3679712.
+\bibitem{ref34}
+M. Ansari, M. Ghafouri, and A. Ameli, ``Graph deviation network with physics-informed detection and robust H-infinity control for cyberattack resilience in wind-integrated power grids,'' IEEE Trans. Power Syst., vol. 41, no. 3, pp. 2296--2316, 2026, doi: 10.1109/TPWRS.2025.3648770.
+\bibitem{ref35}
+X. Hu, Q. Qi, J. Wu, D. Zhang, H. Yang, and B. Qi, ``A physics-guided dynamic graph attention network for false data injection attacks detection and localization in smart grids,'' IEEE Trans. Smart Grid, vol. 17, no. 6, pp. 6449--6463, 2026, doi: 10.1109/TSG.2026.3706685.
+\bibitem{ref36}
+B. M. Hill, ``A simple general approach to inference about the tail of a distribution,'' Ann. Statist., vol. 3, no. 5, pp. 1163--1174, 1975, doi: 10.1214/aos/1176343247.
+\bibitem{ref37}
+A. R\'enyi, ``On the theory of order statistics,'' Acta Math. Acad. Sci. Hungar., vol. 4, no. 3--4, pp. 191--231, 1953, doi: 10.1007/BF02127580.
+\bibitem{ref38}
+T. N. Kipf and M. Welling, ``Semi-supervised classification with graph convolutional networks,'' in Proc. Int. Conf. Learning Representations (ICLR), 2017, arXiv:1609.02907.
+\bibitem{ref39}
+B. Yu, H. Yin, and Z. Zhu, ``Spatio-temporal graph convolutional networks: A deep learning framework for traffic forecasting,'' in Proc. 27th Int. Joint Conf. Artificial Intelligence (IJCAI), 2018, pp. 3634--3640, doi: 10.24963/ijcai.2018/505.
+\bibitem{ref40}
+H. Zhao et al., ``Multivariate time-series anomaly detection via graph attention network,'' in Proc. IEEE Int. Conf. Data Mining (ICDM), 2020, pp. 841--850, doi: 10.1109/ICDM50108.2020.00093.
+\bibitem{ref41}
+P. J. Rousseeuw and K. Van Driessen, ``A fast algorithm for the minimum covariance determinant estimator,'' Technometrics, vol. 41, no. 3, pp. 212--223, 1999, doi: 10.1080/00401706.1999.10485670.
+\bibitem{ref42}
+M. Goldstein and S. Uchida, ``A comparative evaluation of unsupervised anomaly detection algorithms for multivariate data,'' PLOS ONE, vol. 11, no. 4, e0152173, 2016, doi: 10.1371/journal.pone.0152173.
+\bibitem{ref43}
+A. E. Hoerl and R. W. Kennard, ``Ridge regression: Biased estimation for nonorthogonal problems,'' Technometrics, vol. 12, no. 1, pp. 55--67, 1970, doi: 10.1080/00401706.1970.10488634.
+\bibitem{ref44}
+F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in Proc. 8th IEEE Int. Conf. Data Mining (ICDM), 2008, pp. 413--422, doi: 10.1109/ICDM.2008.17.
+\bibitem{ref45}
+M. Goldstein and A. Dengel, ``Histogram-based outlier score (HBOS): A fast unsupervised anomaly detection algorithm,'' in Proc. KI-2012: Poster and Demo Track, 2012, pp. 59--63.
+\end{thebibliography}
+
+\end{sloppypar}
+
+\end{document}
